@@ -1,0 +1,15 @@
+# Built-in Android Studio and Gradle ignores
+*.iml
+.gradle
+/local.properties
+/.idea/
+.DS_Store
+/build
+app/build/
+.kotlin/
+captures/
+.externalNativeBuild
+.cxx/
+
+# Debug artifacts (keep only in Releases)
+# FileServerApp-debug.apk

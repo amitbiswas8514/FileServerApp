@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>X-plore File Manager • by Amit</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #2b3a30 url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400"><defs><radialGradient id="g1" cx="30%" cy="40%" r="60%"><stop offset="0%" stop-color="%2384a98c" stop-opacity="0.8"/><stop offset="100%" stop-color="%232f3e33" stop-opacity="0.9"/></radialGradient><radialGradient id="g2" cx="80%" cy="70%" r="50%"><stop offset="0%" stop-color="%23a8dadc" stop-opacity="0.5"/><stop offset="100%" stop-color="%231d3557" stop-opacity="0.8"/></radialGradient></defs><rect width="400" height="400" fill="%232b3a30"/><circle cx="120" cy="150" r="160" fill="url(%23g1)"/><circle cx="320" cy="280" r="180" fill="url(%23g2)"/></svg>') center/cover no-repeat fixed;
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding: 10px 16px;
+    color: #1a202c;
+    overflow: hidden;
+  }
+
+  /* Header Bar */
+  .top-header {
+    background: #25282c;
+    border: 1px solid #363c44;
+    border-radius: 8px 8px 0 0;
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    flex-shrink: 0;
+  }
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .header-icon {
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    background: linear-gradient(135deg, #e67e22, #d35400);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+  }
+  .header-titles {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .header-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    color: #f7fafc;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .dev-badge {
+    font-size: 0.72rem;
+    color: #38bdf8;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+  }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .device-name {
+    font-size: 0.85rem;
+    color: #e2e8f0;
+    font-weight: 500;
+    background: #323840;
+    padding: 3px 8px;
+    border-radius: 4px;
+    border: 1px solid #48525e;
+  }
+  .header-btn {
+    background: #323840;
+    border: 1px solid #48525e;
+    color: #cbd5e0;
+    border-radius: 4px;
+    height: 28px;
+    padding: 0 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    gap: 4px;
+  }
+  .header-btn:hover { background: #424b56; color: #fff; }
+
+  /* Mobile Switcher Tab Bar */
+  .mobile-tabs {
+    display: none;
+    background: #1e293b;
+    border-left: 2px solid #282f36;
+    border-right: 2px solid #282f36;
+    padding: 4px 6px;
+    gap: 6px;
+  }
+  .tab-btn {
+    flex: 1;
+    background: #334155;
+    border: 1px solid #475569;
+    color: #94a3b8;
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 6px;
+    border-radius: 4px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s ease;
+  }
+  .tab-btn.active {
+    background: #0284c7;
+    color: #ffffff;
+    border-color: #38bdf8;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+  }
+
+  /* Main Dual-Pane Window */
+  .explorer-window {
+    flex: 1;
+    display: flex;
+    background: #37414b;
+    border: 2px solid #282f36;
+    border-top: none;
+    border-bottom: none;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.4);
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Left Pane: Tree View */
+  .left-pane {
+    width: 280px;
+    min-width: 220px;
+    max-width: 380px;
+    background: #e8f4f8;
+    border-right: 2px solid #37414b;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    font-size: 0.85rem;
+  }
+  .storage-header {
+    background: #d4eaf1;
+    padding: 8px 12px;
+    border-bottom: 1px solid #b8dae4;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 700;
+    color: #2b4353;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .storage-info {
+    font-size: 0.75rem;
+    color: #4a6b82;
+    font-weight: normal;
+  }
+  .tree-container {
+    padding: 6px 0;
+    overflow-y: auto;
+  }
+  .tree-node {
+    display: flex;
+    align-items: center;
+    padding: 4px 8px 4px 18px;
+    cursor: pointer;
+    color: #2d3748;
+    position: relative;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
+  .tree-node:hover {
+    background: #d8edf3;
+  }
+  .tree-node.active {
+    background: #c3e4ee;
+    font-weight: 600;
+    color: #1a365d;
+  }
+  .tree-toggle {
+    width: 14px;
+    font-size: 9px;
+    color: #3182ce;
+    display: inline-block;
+    cursor: pointer;
+    text-align: center;
+    margin-right: 4px;
+  }
+  .tree-icon {
+    font-size: 16px;
+    margin-right: 6px;
+  }
+  .tree-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tree-children {
+    display: none;
+    padding-left: 14px;
+    position: relative;
+    border-left: 1px dashed #7fc1d3;
+    margin-left: 24px;
+  }
+  .tree-children.open {
+    display: block;
+  }
+
+  /* Right Pane: Folder Grid & Toolbar */
+  .right-pane {
+    flex: 1;
+    background: #d8ebf1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-width: 0;
+  }
+
+  /* Action Toolbar */
+  .action-toolbar {
+    background: #bedce6;
+    border-bottom: 1px solid #a3cad8;
+    padding: 6px 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    flex-shrink: 0;
+  }
+  .action-toolbar::-webkit-scrollbar {
+    height: 4px;
+  }
+  .action-toolbar::-webkit-scrollbar-thumb {
+    background: #9bc0cf;
+    border-radius: 2px;
+  }
+  .tool-btn {
+    background: #eef7fa;
+    border: 1px solid #9dc3d2;
+    border-radius: 4px;
+    height: 32px;
+    min-width: 32px;
+    padding: 0 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    color: #2d3748;
+    transition: all 0.15s ease;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .tool-btn:hover {
+    background: #ffffff;
+    border-color: #3182ce;
+    color: #3182ce;
+  }
+  .tool-btn.danger:hover {
+    border-color: #e53e3e;
+    color: #e53e3e;
+  }
+  .tool-btn:active {
+    transform: translateY(1px);
+  }
+  .count-badge {
+    background: #9bc0cf;
+    border: 1px solid #82abbc;
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #1a365d;
+    margin: 0 2px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .spacer { flex: 1; }
+
+  /* Current Path Breadcrumb Bar */
+  .path-bar {
+    background: #cadde5;
+    border-bottom: 1px solid #b2ced8;
+    padding: 4px 10px;
+    font-size: 0.75rem;
+    color: #2b4353;
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+    overflow-x: auto;
+    flex-shrink: 0;
+  }
+  .path-bar span { font-weight: 600; margin-right: 4px; }
+
+  /* Grid Area */
+  .grid-area {
+    flex: 1;
+    padding: 12px;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+    grid-auto-rows: max-content;
+    gap: 12px 10px;
+    align-content: flex-start;
+  }
+  .grid-area.list-view {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  /* File / Folder Card (X-plore Style) */
+  .grid-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 4px;
+    border-radius: 6px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: background 0.15s;
+    text-align: center;
+    position: relative;
+  }
+  .grid-item:hover {
+    background: rgba(255,255,255,0.4);
+    border-color: #a0c4d4;
+  }
+  .grid-item.selected {
+    background: #b5dae8;
+    border-color: #3182ce;
+    box-shadow: 0 0 0 1px #3182ce;
+  }
+  .item-icon-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 6px;
+  }
+  .item-arrow {
+    position: absolute;
+    left: -10px;
+    color: #3182ce;
+    font-size: 10px;
+  }
+  
+  /* 3D Skeuomorphic Folder Icon */
+  .folder-3d {
+    width: 48px;
+    height: 38px;
+    position: relative;
+    filter: drop-shadow(0 3px 4px rgba(0,0,0,0.22));
+  }
+  .folder-back {
+    position: absolute;
+    width: 48px;
+    height: 34px;
+    bottom: 0;
+    background: linear-gradient(to bottom, #f39c12, #d68910);
+    border-radius: 5px 8px 5px 5px;
+  }
+  .folder-tab {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 20px;
+    height: 10px;
+    background: #f39c12;
+    border-radius: 4px 6px 0 0;
+  }
+  .folder-paper {
+    position: absolute;
+    width: 40px;
+    height: 24px;
+    bottom: 6px;
+    left: 4px;
+    background: #ffffff;
+    border-radius: 2px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.15);
+  }
+  .folder-front {
+    position: absolute;
+    width: 48px;
+    height: 28px;
+    bottom: 0;
+    background: linear-gradient(to bottom, #f8b739, #e67e22);
+    border-radius: 0 0 5px 5px;
+    box-shadow: 0 -1px 3px rgba(0,0,0,0.12);
+  }
+
+  /* File Icons */
+  .file-icon {
+    width: 42px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,0.2));
+  }
+
+  .item-name {
+    font-size: 0.8rem;
+    color: #1a202c;
+    word-break: break-word;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    line-height: 1.15;
+    max-width: 100%;
+  }
+  .item-details {
+    font-size: 0.68rem;
+    color: #4a5568;
+    margin-top: 2px;
+  }
+
+  /* List View Styling */
+  .grid-area.list-view .grid-item {
+    flex-direction: row;
+    padding: 6px 10px;
+    border-radius: 4px;
+    text-align: left;
+    justify-content: flex-start;
+  }
+  .grid-area.list-view .item-icon-wrapper {
+    margin-bottom: 0;
+    margin-right: 12px;
+  }
+  .grid-area.list-view .folder-3d {
+    width: 32px;
+    height: 26px;
+  }
+  .grid-area.list-view .folder-back { width: 32px; height: 23px; }
+  .grid-area.list-view .folder-tab { width: 14px; height: 7px; }
+  .grid-area.list-view .folder-paper { width: 26px; height: 16px; left: 3px; bottom: 4px; }
+  .grid-area.list-view .folder-front { width: 32px; height: 19px; }
+  .grid-area.list-view .file-icon { width: 32px; height: 26px; font-size: 20px; }
+  .grid-area.list-view .item-name {
+    flex: 1;
+    -webkit-line-clamp: 1;
+    font-size: 0.85rem;
+  }
+  .grid-area.list-view .item-details {
+    margin-top: 0;
+    margin-left: 12px;
+    font-size: 0.75rem;
+  }
+
+  /* Bottom Footer */
+  .app-footer {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 0 0 8px 8px;
+    padding: 6px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #94a3b8;
+    font-size: 0.75rem;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    flex-shrink: 0;
+  }
+  .footer-credit strong {
+    color: #38bdf8;
+  }
+
+  /* Modal Windows */
+  .modal-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(2px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-box {
+    background: #ffffff;
+    border-radius: 8px;
+    width: 90%;
+    max-width: 400px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    overflow: hidden;
+    animation: popIn 0.18s ease;
+  }
+  @keyframes popIn {
+    from { transform: scale(0.92); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .modal-header {
+    background: #2b3a30;
+    color: #ffffff;
+    padding: 10px 14px;
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-body { padding: 16px; }
+  .modal-input {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e0;
+    border-radius: 4px;
+    font-size: 0.95rem;
+    outline: none;
+  }
+  .modal-input:focus { border-color: #3182ce; }
+  .modal-footer {
+    padding: 10px 14px;
+    background: #edf2f7;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  /* Preview Modal */
+  .preview-modal-box {
+    max-width: 800px;
+    width: 95%;
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+  }
+  .preview-body {
+    flex: 1;
+    overflow: auto;
+    background: #1a202c;
+    color: #e2e8f0;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 250px;
+  }
+  .preview-body img, .preview-body video {
+    max-width: 100%;
+    max-height: 70vh;
+    border-radius: 4px;
+  }
+  .preview-body pre {
+    text-align: left;
+    white-space: pre-wrap;
+    font-family: monospace;
+    font-size: 0.8rem;
+    line-height: 1.4;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+  }
+
+  /* Toast Notification */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1a202c;
+    color: #ffffff;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    z-index: 2000;
+    display: none;
+    animation: fadeIn 0.2s;
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  /* 🔒 PIN Unlock Screen (Overlay) */
+  .pin-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    padding: 16px;
+  }
+  .pin-overlay.open { display: flex; }
+  .pin-card {
+    background: rgba(30, 41, 59, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+    border-radius: 16px;
+    padding: 24px 20px;
+    max-width: 320px;
+    width: 100%;
+    text-align: center;
+    color: #f8fafc;
+    backdrop-filter: blur(12px);
+  }
+  .pin-lock-icon {
+    font-size: 38px;
+    margin-bottom: 8px;
+  }
+  .pin-card h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: #f8fafc;
+  }
+  .pin-card p {
+    font-size: 0.8rem;
+    color: #94a3b8;
+    margin-bottom: 16px;
+  }
+  .pin-dots {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid #38bdf8;
+    background: transparent;
+    transition: all 0.15s ease;
+  }
+  .dot.filled {
+    background: #38bdf8;
+    box-shadow: 0 0 8px #38bdf8;
+  }
+  .pin-numpad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .num-key {
+    background: #334155;
+    border: 1px solid #475569;
+    color: #ffffff;
+    font-size: 1.35rem;
+    font-weight: 600;
+    height: 48px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.1s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .num-key:hover { background: #475569; }
+  .num-key:active { transform: scale(0.96); background: #0284c7; }
+  .num-key.fn-key {
+    background: #1e293b;
+    font-size: 1.15rem;
+  }
+  .num-key.submit-key {
+    background: #0284c7;
+    border-color: #38bdf8;
+  }
+  .pin-error {
+    color: #f87171;
+    font-size: 0.8rem;
+    font-weight: 600;
+    min-height: 20px;
+    margin-bottom: 8px;
+  }
+  .pin-credit {
+    font-size: 0.72rem;
+    color: #64748b;
+    margin-top: 4px;
+  }
+  .shake {
+    animation: shake 0.3s ease;
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-8px); }
+    40%, 80% { transform: translateX(8px); }
+  }
+
+  /* Responsive Rules for Small Devices (Mobile Phones) */
+  @media (max-width: 768px) {
+    body {
+      padding: 0;
+      border-radius: 0;
+    }
+    .top-header {
+      border-radius: 0;
+      border-left: none;
+      border-right: none;
+      padding: 8px 10px;
+    }
+    .header-title {
+      font-size: 0.95rem;
+    }
+    .device-name {
+      display: none;
+    }
+    .mobile-tabs {
+      display: flex;
+      border-left: none;
+      border-right: none;
+    }
+    .explorer-window {
+      border-left: none;
+      border-right: none;
+      border-bottom: none;
+    }
+    /* In mobile mode, switch between tree and right pane */
+    .left-pane {
+      display: none;
+      width: 100%;
+      min-width: 100%;
+      max-width: 100%;
+      border-right: none;
+    }
+    .left-pane.mobile-active {
+      display: flex;
+    }
+    .right-pane {
+      display: none;
+      width: 100%;
+    }
+    .right-pane.mobile-active {
+      display: flex;
+    }
+    .action-toolbar {
+      padding: 6px 8px;
+      gap: 4px;
+    }
+    .tool-btn {
+      height: 30px;
+      min-width: 30px;
+      padding: 0 6px;
+      font-size: 12px;
+    }
+    .count-badge {
+      font-size: 0.7rem;
+      padding: 3px 6px;
+    }
+    .grid-area {
+      padding: 8px;
+      gap: 8px 6px;
+      grid-template-columns: repeat(auto-fill, minmax(95px, 1fr));
+    }
+    .app-footer {
+      border-radius: 0;
+      border-left: none;
+      border-right: none;
+      padding: 4px 10px;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Top Header Bar -->
+  <header class="top-header">
+    <div class="header-left">
+      <div class="header-icon">📁</div>
+      <div class="header-titles">
+        <div class="header-title">X-plore WiFi file manager</div>
+        <div class="dev-badge">✨ Developed by Amit (@decode_with_amit)</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="device-name" id="device-model">Android Storage</div>
+      <button class="header-btn" id="btn-lock" style="display:none" onclick="logoutSession()" title="Lock Web Page">🔒 Lock</button>
+      <button class="header-btn" onclick="toggleSelectAll()" title="Select All">✔</button>
+    </div>
+  </header>
+
+  <!-- Mobile View Switcher (Only visible on small screens) -->
+  <div class="mobile-tabs" id="mobile-tabs">
+    <button class="tab-btn active" id="tab-files" onclick="switchMobileTab('files')">📄 Files Explorer</button>
+    <button class="tab-btn" id="tab-tree" onclick="switchMobileTab('tree')">📁 Folders Tree</button>
+  </div>
+
+  <!-- Main Dual-Pane Window -->
+  <div class="explorer-window">
+    
+    <!-- Left Pane: Directory Tree -->
+    <div class="left-pane" id="left-pane">
+      <div class="storage-header" onclick="navigateToPath('')">
+        <div>📁 0 (Internal shared storage)</div>
+        <div class="storage-info" id="storage-stats">Free ...</div>
+      </div>
+      <div class="tree-container" id="tree-root">
+        <!-- Tree nodes dynamically loaded -->
+      </div>
+    </div>
+
+    <!-- Right Pane: Explorer Content -->
+    <div class="right-pane mobile-active" id="right-pane">
+      
+      <!-- Toolbar -->
+      <div class="action-toolbar">
+        <button class="tool-btn" title="Up to Parent Directory" onclick="goUpDirectory()">⬆</button>
+        <button class="tool-btn danger" title="Delete Selected" onclick="confirmDelete()">🗑</button>
+        <button class="tool-btn" title="New Folder" onclick="openNewFolderModal()">📁➕</button>
+        <button class="tool-btn" title="Rename" onclick="openRenameModal()">✏</button>
+        <button class="tool-btn" title="Upload Files" onclick="document.getElementById('file-upload-input').click()">⬆ Upload</button>
+        <button class="tool-btn" title="Download Selected" onclick="downloadSelected()">⬇ Download</button>
+        <div class="count-badge" id="item-counter">[ 0 ] 0 selected</div>
+        <div class="spacer"></div>
+        <button class="tool-btn" title="Toggle Grid / List View" onclick="toggleViewMode()">👁</button>
+        <button class="tool-btn" title="Select All" onclick="toggleSelectAll()">✔</button>
+        <button class="tool-btn" title="Refresh" onclick="loadDirectory(currentPath)">🔄</button>
+      </div>
+
+      <!-- Breadcrumb Path Bar -->
+      <div class="path-bar" id="path-bar">
+        <span>Path:</span> /storage/emulated/0
+      </div>
+
+      <!-- File Grid Area -->
+      <div class="grid-area" id="grid-container" 
+           ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDropFiles(event)">
+        <!-- Grid items dynamically rendered -->
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Bottom Footer with Credit -->
+  <footer class="app-footer">
+    <span>📁 X-plore WiFi File Server</span>
+    <span class="footer-credit">Crafted with ❤️ by <strong>Amit</strong> (@decode_with_amit)</span>
+  </footer>
+
+  <input type="file" id="file-upload-input" multiple style="display:none" onchange="handleFileUpload(this.files)">
+
+  <!-- New Folder Modal -->
+  <div class="modal-overlay" id="new-folder-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span>New Folder</span>
+        <span style="cursor:pointer" onclick="closeModal('new-folder-modal')">✕</span>
+      </div>
+      <div class="modal-body">
+        <input type="text" class="modal-input" id="new-folder-name" placeholder="Folder name">
+      </div>
+      <div class="modal-footer">
+        <button class="tool-btn" onclick="closeModal('new-folder-modal')">Cancel</button>
+        <button class="tool-btn" style="background:#3182ce;color:#fff;border-color:#3182ce" onclick="createFolder()">Create</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rename Modal -->
+  <div class="modal-overlay" id="rename-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span>Rename</span>
+        <span style="cursor:pointer" onclick="closeModal('rename-modal')">✕</span>
+      </div>
+      <div class="modal-body">
+        <input type="text" class="modal-input" id="rename-input" placeholder="New name">
+      </div>
+      <div class="modal-footer">
+        <button class="tool-btn" onclick="closeModal('rename-modal')">Cancel</button>
+        <button class="tool-btn" style="background:#3182ce;color:#fff;border-color:#3182ce" onclick="applyRename()">Rename</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Preview Modal -->
+  <div class="modal-overlay" id="preview-modal">
+    <div class="modal-box preview-modal-box">
+      <div class="modal-header">
+        <span id="preview-filename">Preview</span>
+        <span style="cursor:pointer" onclick="closeModal('preview-modal')">✕</span>
+      </div>
+      <div class="preview-body" id="preview-body"></div>
+      <div class="modal-footer" style="background:#2d3748">
+        <button class="tool-btn" id="preview-download-btn">⬇ Download</button>
+        <button class="tool-btn" onclick="closeModal('preview-modal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🔒 PIN Protection Overlay Modal -->
+  <div class="pin-overlay" id="pin-overlay">
+    <div class="pin-card" id="pin-card">
+      <div class="pin-lock-icon">🔒</div>
+      <h2>Protected Storage</h2>
+      <p>Enter PIN to access files on this device</p>
+      
+      <div class="pin-dots" id="pin-dots">
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+      </div>
+
+      <div class="pin-numpad">
+        <button class="num-key" onclick="enterPinDigit('1')">1</button>
+        <button class="num-key" onclick="enterPinDigit('2')">2</button>
+        <button class="num-key" onclick="enterPinDigit('3')">3</button>
+        <button class="num-key" onclick="enterPinDigit('4')">4</button>
+        <button class="num-key" onclick="enterPinDigit('5')">5</button>
+        <button class="num-key" onclick="enterPinDigit('6')">6</button>
+        <button class="num-key" onclick="enterPinDigit('7')">7</button>
+        <button class="num-key" onclick="enterPinDigit('8')">8</button>
+        <button class="num-key" onclick="enterPinDigit('9')">9</button>
+        <button class="num-key fn-key" onclick="clearPinDigit()">⌫</button>
+        <button class="num-key" onclick="enterPinDigit('0')">0</button>
+        <button class="num-key fn-key submit-key" onclick="submitPin()">🔓</button>
+      </div>
+
+      <div class="pin-error" id="pin-error"></div>
+      <div class="pin-credit">Protected by Amit (@decode_with_amit)</div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+  let currentPath = '';
+  let currentFiles = [];
+  let selectedItems = new Set();
+  let isListView = false;
+  let enteredPin = '';
+  let authToken = localStorage.getItem('fileserver_token') || '';
+  let isPinProtectionActive = false;
+
+  // --- Auth & API Fetch Wrapper ---
+  function apiFetch(url, options = {}) {
+    options.headers = options.headers || {};
+    if (authToken) {
+      options.headers['X-Auth-Token'] = authToken;
+    }
+    return fetch(url, options).then(async res => {
+      if (res.status === 401) {
+        // Auth required or expired
+        showPinOverlay();
+        throw new Error('Unauthorized');
+      }
+      return res;
+    });
+  }
+
+  function getMediaUrl(path) {
+    let url = '/api/download?path=' + encodeURIComponent(path);
+    if (authToken) {
+      url += '&token=' + encodeURIComponent(authToken);
+    }
+    return url;
+  }
+
+  // --- Initial Auth & System Check ---
+  async function initApp() {
+    try {
+      const res = await fetch('/api/auth/status', {
+        headers: authToken ? { 'X-Auth-Token': authToken } : {}
+      });
+      const data = await res.json();
+      isPinProtectionActive = data.pinRequired;
+      
+      if (data.pinRequired) {
+        document.getElementById('btn-lock').style.display = 'flex';
+        if (!data.authenticated) {
+          showPinOverlay();
+          return;
+        }
+      } else {
+        document.getElementById('btn-lock').style.display = 'none';
+      }
+    } catch(e) {
+      console.warn('Auth check skipped / offline', e);
+    }
+    loadDeviceInfo();
+    loadTreeRoot();
+    loadDirectory('');
+  }
+
+  // --- Mobile Tab Switching ---
+  function switchMobileTab(tab) {
+    const leftPane = document.getElementById('left-pane');
+    const rightPane = document.getElementById('right-pane');
+    const tabFiles = document.getElementById('tab-files');
+    const tabTree = document.getElementById('tab-tree');
+
+    if (tab === 'files') {
+      leftPane.classList.remove('mobile-active');
+      rightPane.classList.add('mobile-active');
+      tabFiles.classList.add('active');
+      tabTree.classList.remove('active');
+    } else {
+      leftPane.classList.add('mobile-active');
+      rightPane.classList.remove('mobile-active');
+      tabTree.classList.add('active');
+      tabFiles.classList.remove('active');
+    }
+  }
+
+  // --- PIN Protection Functions ---
+  function showPinOverlay() {
+    enteredPin = '';
+    updatePinDots();
+    document.getElementById('pin-error').textContent = '';
+    document.getElementById('pin-overlay').classList.add('open');
+  }
+
+  function hidePinOverlay() {
+    document.getElementById('pin-overlay').classList.remove('open');
+  }
+
+  function enterPinDigit(digit) {
+    if (enteredPin.length < 8) {
+      enteredPin += digit;
+      updatePinDots();
+      document.getElementById('pin-error').textContent = '';
+      if (enteredPin.length >= 4 && enteredPin.length <= 6) {
+        // Can optionally auto-submit if standard length
+      }
+    }
+  }
+
+  function clearPinDigit() {
+    if (enteredPin.length > 0) {
+      enteredPin = enteredPin.slice(0, -1);
+      updatePinDots();
+      document.getElementById('pin-error').textContent = '';
+    }
+  }
+
+  function updatePinDots() {
+    const container = document.getElementById('pin-dots');
+    container.innerHTML = '';
+    const totalDots = Math.max(4, enteredPin.length);
+    for (let i = 0; i < totalDots; i++) {
+      const dot = document.createElement('span');
+      dot.className = 'dot' + (i < enteredPin.length ? ' filled' : '');
+      container.appendChild(dot);
+    }
+  }
+
+  async function submitPin() {
+    if (!enteredPin) {
+      document.getElementById('pin-error').textContent = 'Please enter PIN';
+      return;
+    }
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pin: enteredPin })
+      });
+      const data = await res.json();
+      if (data.success && data.token) {
+        authToken = data.token;
+        localStorage.setItem('fileserver_token', authToken);
+        hidePinOverlay();
+        showToast('Storage unlocked!');
+        loadDeviceInfo();
+        loadTreeRoot();
+        loadDirectory(currentPath);
+      } else {
+        triggerPinError(data.error || 'Incorrect PIN');
+      }
+    } catch (e) {
+      triggerPinError('Login failed: network error');
+    }
+  }
+
+  function triggerPinError(msg) {
+    const card = document.getElementById('pin-card');
+    card.classList.remove('shake');
+    void card.offsetWidth; // re-flow
+    card.classList.add('shake');
+    document.getElementById('pin-error').textContent = msg;
+    enteredPin = '';
+    updatePinDots();
+  }
+
+  async function logoutSession() {
+    try {
+      await fetch('/api/auth/logout', {
+        method: 'POST',
+        headers: authToken ? { 'X-Auth-Token': authToken } : {}
+      });
+    } catch(e) {}
+    authToken = '';
+    localStorage.removeItem('fileserver_token');
+    showPinOverlay();
+  }
+
+  // Keyboard support for PIN entry
+  document.addEventListener('keydown', (e) => {
+    const overlay = document.getElementById('pin-overlay');
+    if (overlay.classList.contains('open')) {
+      if (e.key >= '0' && e.key <= '9') {
+        enterPinDigit(e.key);
+      } else if (e.key === 'Backspace') {
+        clearPinDigit();
+      } else if (e.key === 'Enter') {
+        submitPin();
+      }
+    }
+  });
+
+  // --- Device Info ---
+  async function loadDeviceInfo() {
+    try {
+      const res = await apiFetch('/api/info');
+      const data = await res.json();
+      if (data.device) {
+        document.getElementById('device-model').textContent = data.device;
+      }
+      if (data.freeBytes && data.totalBytes) {
+        const freeGB = (data.freeBytes / (1024*1024*1024)).toFixed(2);
+        const totalGB = (data.totalBytes / (1024*1024*1024)).toFixed(0);
+        document.getElementById('storage-stats').textContent = `Free ${freeGB}GB/${totalGB}GB`;
+      }
+    } catch (e) {
+      console.warn('Info load failed', e);
+    }
+  }
+
+  // --- Tree Loading ---
+  async function loadTreeRoot() {
+    const root = document.getElementById('tree-root');
+    root.innerHTML = '';
+    await loadTreeBranch('', root);
+  }
+
+  async function loadTreeBranch(dirPath, parentElement) {
+    try {
+      const res = await apiFetch('/api/list?path=' + encodeURIComponent(dirPath));
+      const data = await res.json();
+      const items = Array.isArray(data) ? data : (data.files || []);
+      const folders = items.filter(i => i.isDir);
+
+      parentElement.innerHTML = '';
+      folders.forEach(f => {
+        const node = document.createElement('div');
+        node.className = 'tree-node';
+        if (currentPath === f.path) node.classList.add('active');
+
+        node.innerHTML = `
+          <span class="tree-toggle" data-path="${f.path}">▶</span>
+          <span class="tree-icon">📁</span>
+          <span class="tree-name" title="${f.name}">${f.name}</span>
+        `;
+
+        const childrenContainer = document.createElement('div');
+        childrenContainer.className = 'tree-children';
+
+        node.querySelector('.tree-toggle').onclick = async (e) => {
+          e.stopPropagation();
+          const toggle = e.target;
+          if (childrenContainer.classList.contains('open')) {
+            childrenContainer.classList.remove('open');
+            toggle.textContent = '▶';
+          } else {
+            childrenContainer.classList.add('open');
+            toggle.textContent = '▼';
+            if (childrenContainer.children.length === 0) {
+              await loadTreeBranch(f.path, childrenContainer);
+            }
+          }
+        };
+
+        node.onclick = () => {
+          navigateToPath(f.path);
+          if (window.innerWidth <= 768) {
+            switchMobileTab('files');
+          }
+        };
+
+        parentElement.appendChild(node);
+        parentElement.appendChild(childrenContainer);
+      });
+    } catch(e) {
+      console.error('Tree branch load error', e);
+    }
+  }
+
+  // --- Directory Content Loading ---
+  async function loadDirectory(path) {
+    currentPath = path;
+    selectedItems.clear();
+    updateCounter();
+
+    // Update Path Bar
+    const pathBar = document.getElementById('path-bar');
+    pathBar.innerHTML = `<span>Path:</span> /storage/emulated/0${path ? '/' + path : ''}`;
+
+    // Highlight active in tree
+    document.querySelectorAll('.tree-node').forEach(node => {
+      node.classList.remove('active');
+      if (node.querySelector('.tree-name') && node.querySelector('.tree-name').title === path.split('/').pop()) {
+        node.classList.add('active');
+      }
+    });
+
+    const grid = document.getElementById('grid-container');
+    grid.innerHTML = '<div style="color:#64748b;padding:16px">Loading files...</div>';
+
+    try {
+      const res = await apiFetch('/api/list?path=' + encodeURIComponent(path));
+      const data = await res.json();
+      currentFiles = Array.isArray(data) ? data : (data.files || []);
+      renderGrid();
+    } catch (e) {
+      console.error('Directory load error:', e);
+      grid.innerHTML = '<div style="color:#e53e3e;padding:16px">Failed to load directory. Tap Refresh 🔄 to retry.</div>';
+    }
+  }
+
+  function renderGrid() {
+    const grid = document.getElementById('grid-container');
+    grid.innerHTML = '';
+
+    if (currentFiles.length === 0) {
+      grid.innerHTML = '<div style="color:#64748b;padding:24px;text-align:center;grid-column:1/-1">Directory is empty</div>';
+      return;
+    }
+
+    currentFiles.forEach(item => {
+      const el = document.createElement('div');
+      el.className = 'grid-item' + (selectedItems.has(item.path) ? ' selected' : '');
+
+      let iconHtml = '';
+      if (item.isDir) {
+        iconHtml = `
+          <div class="folder-3d">
+            <div class="folder-tab"></div>
+            <div class="folder-back"></div>
+            <div class="folder-paper"></div>
+            <div class="folder-front"></div>
+          </div>
+        `;
+      } else {
+        iconHtml = `<div class="file-icon">${getFileEmoji(item.name)}</div>`;
+      }
+
+      el.innerHTML = `
+        <div class="item-icon-wrapper">
+          <span class="item-arrow">▶</span>
+          ${iconHtml}
+        </div>
+        <div class="item-name" title="${item.name}">${item.name}</div>
+        <div class="item-details">${item.isDir ? 'Folder' : formatSize(item.size)}</div>
+      `;
+
+      el.onclick = (e) => {
+        if (e.ctrlKey || e.metaKey || e.shiftKey) {
+          toggleItemSelection(item.path, el);
+        } else {
+          if (item.isDir) {
+            navigateToPath(item.path);
+          } else {
+            openPreview(item);
+          }
+        }
+      };
+
+      // Right-click or long-press context selection
+      el.oncontextmenu = (e) => {
+        e.preventDefault();
+        toggleItemSelection(item.path, el);
+      };
+
+      grid.appendChild(el);
+    });
+  }
+
+  function toggleItemSelection(path, el) {
+    if (selectedItems.has(path)) {
+      selectedItems.delete(path);
+      el.classList.remove('selected');
+    } else {
+      selectedItems.add(path);
+      el.classList.add('selected');
+    }
+    updateCounter();
+  }
+
+  function updateCounter() {
+    const counter = document.getElementById('item-counter');
+    counter.textContent = `[ ${currentFiles.length} ] ${selectedItems.size} selected`;
+  }
+
+  function navigateToPath(path) {
+    loadDirectory(path);
+  }
+
+  function goUpDirectory() {
+    if (!currentPath) return;
+    const parts = currentPath.split('/');
+    parts.pop();
+    navigateToPath(parts.join('/'));
+  }
+
+  function toggleSelectAll() {
+    if (selectedItems.size === currentFiles.length && currentFiles.length > 0) {
+      selectedItems.clear();
+    } else {
+      currentFiles.forEach(f => selectedItems.add(f.path));
+    }
+    renderGrid();
+    updateCounter();
+  }
+
+  function toggleViewMode() {
+    isListView = !isListView;
+    const grid = document.getElementById('grid-container');
+    if (isListView) {
+      grid.classList.add('list-view');
+    } else {
+      grid.classList.remove('list-view');
+    }
+  }
+
+  function formatSize(bytes) {
+    if (!bytes || bytes === 0) return '0 B';
+    const k = 1024;
+    const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+  }
+
+  function getFileEmoji(name) {
+    const ext = name.split('.').pop().toLowerCase();
+    if (['jpg','jpeg','png','gif','webp','svg'].includes(ext)) return '🖼';
+    if (['mp4','mkv','webm','mov','3gp'].includes(ext)) return '🎬';
+    if (['mp3','wav','ogg','flac','m4a','aac'].includes(ext)) return '🎵';
+    if (['zip','rar','7z','tar','gz'].includes(ext)) return '📦';
+    if (['pdf','doc','docx','txt','xlsx','csv'].includes(ext)) return '📄';
+    if (['apk'].includes(ext)) return '🤖';
+    if (['html','css','js','json','kt','java','py'].includes(ext)) return '💻';
+    return '📄';
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.style.display = 'block';
+    setTimeout(() => { toast.style.display = 'none'; }, 2200);
+  }
+
+  // --- Actions ---
+  function downloadSelected() {
+    if (selectedItems.size === 0) {
+      showToast('Select files to download');
+      return;
+    }
+    selectedItems.forEach(path => {
+      const a = document.createElement('a');
+      a.href = getMediaUrl(path);
+      a.download = path.split('/').pop();
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    });
+  }
+
+  async function confirmDelete() {
+    if (selectedItems.size === 0) {
+      showToast('Select an item to delete');
+      return;
+    }
+    if (!confirm(`Delete ${selectedItems.size} selected item(s)?`)) return;
+
+    for (const path of selectedItems) {
+      try {
+        await apiFetch('/api/delete?path=' + encodeURIComponent(path), { method: 'DELETE' });
+      } catch(e) {
+        console.error('Delete error:', e);
+      }
+    }
+    showToast('Deleted');
+    loadDirectory(currentPath);
+    loadTreeRoot();
+  }
+
+  function openNewFolderModal() {
+    document.getElementById('new-folder-name').value = '';
+    document.getElementById('new-folder-modal').classList.add('open');
+  }
+
+  async function createFolder() {
+    const name = document.getElementById('new-folder-name').value.trim();
+    if (!name) return;
+    try {
+      await apiFetch(`/api/mkdir?path=${encodeURIComponent(currentPath)}&name=${encodeURIComponent(name)}`, { method: 'POST' });
+      closeModal('new-folder-modal');
+      showToast('Folder created');
+      loadDirectory(currentPath);
+      loadTreeRoot();
+    } catch(e) {
+      showToast('Failed to create folder');
+    }
+  }
+
+  function openRenameModal() {
+    if (selectedItems.size !== 1) {
+      showToast('Select exactly 1 item to rename');
+      return;
+    }
+    const path = Array.from(selectedItems)[0];
+    const oldName = path.split('/').pop();
+    document.getElementById('rename-input').value = oldName;
+    document.getElementById('rename-modal').classList.add('open');
+  }
+
+  async function applyRename() {
+    const newName = document.getElementById('rename-input').value.trim();
+    if (!newName) return;
+    const oldPath = Array.from(selectedItems)[0];
+    try {
+      await apiFetch(`/api/rename?path=${encodeURIComponent(oldPath)}&newName=${encodeURIComponent(newName)}`, { method: 'POST' });
+      closeModal('rename-modal');
+      showToast('Renamed');
+      loadDirectory(currentPath);
+      loadTreeRoot();
+    } catch(e) {
+      showToast('Rename failed');
+    }
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+
+  // --- Preview Modal ---
+  function openPreview(file) {
+    const ext = file.name.split('.').pop().toLowerCase();
+    const url = getMediaUrl(file.path);
+    document.getElementById('preview-filename').textContent = file.name;
+    const body = document.getElementById('preview-body');
+    body.innerHTML = '';
+
+    document.getElementById('preview-download-btn').onclick = () => {
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = file.name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    };
+
+    if (['jpg','jpeg','png','gif','webp','svg'].includes(ext)) {
+      body.innerHTML = `<img src="${url}" alt="${file.name}">`;
+    } else if (['mp4','mkv','webm','mov','3gp'].includes(ext)) {
+      body.innerHTML = `<video src="${url}" controls autoplay playsinline></video>`;
+    } else if (['mp3','wav','ogg','flac','m4a','aac'].includes(ext)) {
+      body.innerHTML = `<audio src="${url}" controls autoplay></audio>`;
+    } else if (['txt','json','xml','html','js','css','kt','java','py','log'].includes(ext)) {
+      body.innerHTML = '<div style="color:#a0aec0">Loading text...</div>';
+      apiFetch(url).then(r => r.text()).then(txt => {
+        body.innerHTML = `<pre>${escapeHtml(txt.substring(0, 100000))}</pre>`;
+      });
+    } else {
+      body.innerHTML = `<div style="text-align:center;padding:24px"><div style="font-size:3rem">📄</div><p style="margin-top:8px">No inline preview available.</p></div>`;
+    }
+
+    document.getElementById('preview-modal').classList.add('open');
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  // --- Upload Files ---
+  function handleFileUpload(files) {
+    if (!files || files.length === 0) return;
+    Array.from(files).forEach(file => {
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('path', currentPath);
+      formData.append('filename', file.name);
+
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', '/api/upload?path=' + encodeURIComponent(currentPath));
+      if (authToken) {
+        xhr.setRequestHeader('X-Auth-Token', authToken);
+      }
+      xhr.onload = () => {
+        showToast('Uploaded ' + file.name);
+        loadDirectory(currentPath);
+      };
+      xhr.send(formData);
+    });
+  }
+
+  function onDragOver(e) {
+    e.preventDefault();
+    document.getElementById('grid-container').style.background = '#c2e0ec';
+  }
+  function onDragLeave(e) {
+    document.getElementById('grid-container').style.background = '#d8ebf1';
+  }
+  function onDropFiles(e) {
+    e.preventDefault();
+    document.getElementById('grid-container').style.background = '#d8ebf1';
+    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+      handleFileUpload(e.dataTransfer.files);
+    }
+  }
+
+  // Run on start
+  window.addEventListener('DOMContentLoaded', initApp);
+</script>
+</body>
+</html>
