@@ -171,8 +171,49 @@
                         android:textStyle="bold"
                         android:backgroundTint="#10B981"
                         android:textColor="#FFFFFF"
-                        android:layout_marginBottom="16dp"
+                        android:layout_marginBottom="12dp"
                         style="@style/Widget.MaterialComponents.Button"/>
+
+                    <!-- Expandable All Available IPs section -->
+                    <LinearLayout
+                        android:id="@+id/btnToggleAllIps"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingVertical="6dp"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <TextView
+                            android:id="@+id/tvAllIpsHeader"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="🌐 All Available IPs (IPv4 &amp; IPv6)"
+                            android:textColor="#0284C7"
+                            android:textSize="13sp"
+                            android:textStyle="bold"/>
+
+                        <TextView
+                            android:id="@+id/tvAllIpsArrow"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="▼"
+                            android:textColor="#0284C7"
+                            android:textSize="12sp"/>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/llAllAddresses"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:layout_marginTop="6dp"
+                        android:layout_marginBottom="12dp"
+                        android:visibility="gone">
+                        <!-- Populated dynamically with each address -->
+                    </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"

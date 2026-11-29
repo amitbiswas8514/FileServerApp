@@ -24,6 +24,7 @@ class FileHttpServer(private val myPort: Int, private val context: Context) : Na
     // PIN Protection state (configured by service / user settings)
     var isPinEnabled: Boolean = false
     var pinCode: String = ""
+    var addressProvider: (() -> List<NetworkAddress>)? = null
 
     // In-memory valid session tokens
     private val activeSessions = ConcurrentHashMap.newKeySet<String>()
@@ -182,8 +183,11 @@ class FileHttpServer(private val myPort: Int, private val context: Context) : Na
             // --- API: download / stream file ---
             uri.startsWith("/api/download") -> {
                 val path = session.parameters["path"]?.firstOrNull() ?: ""
-                serveFile(path)
+                serveFile(session, path)
             }
+
+            // --- API: download as zip ---
+            uri.startsWith("/api/zip") -> handleZipDownload(session)
 
             // --- API: upload file ---
             uri.startsWith("/api/upload") && method == Method.POST -> {
@@ -208,11 +212,23 @@ class FileHttpServer(private val myPort: Int, private val context: Context) : Na
         val freeBytes = stat.availableBytes
         val totalBytes = stat.totalBytes
         val device = "${Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${Build.MODEL}"
+        val addrs = addressProvider?.invoke() ?: emptyList()
+        val addrsArray = JSONArray()
+        addrs.forEach { a ->
+            addrsArray.put(JSONObject().apply {
+                put("ip", a.ip)
+                put("isIpv6", a.isIpv6)
+                put("label", a.label)
+                put("url", a.url)
+                put("iface", a.interfaceName)
+            })
+        }
         val json = JSONObject().apply {
             put("device", device)
             put("freeBytes", freeBytes)
             put("totalBytes", totalBytes)
             put("port", myPort)
+            put("addresses", addrsArray)
         }
         return corsResponse(Response.Status.OK, "application/json", json.toString())
     }
@@ -278,8 +294,8 @@ class FileHttpServer(private val myPort: Int, private val context: Context) : Na
         return corsResponse(Response.Status.OK, "application/json", json.toString())
     }
 
-    // ---- Stream a file for download/view ----
-    private fun serveFile(relativePath: String): Response {
+    // ---- Stream a file for download/view with HTTP 206 Partial Content (Range) support ----
+    private fun serveFile(session: IHTTPSession, relativePath: String): Response {
         val base = Environment.getExternalStorageDirectory()
         val file = File(base, sanitizePath(relativePath))
 
@@ -287,13 +303,105 @@ class FileHttpServer(private val myPort: Int, private val context: Context) : Na
             return newFixedLengthResponse(Response.Status.NOT_FOUND, MIME_PLAINTEXT, "File not found")
         }
 
+        val fileLength = file.length()
         val mime = getMimeType(file.name)
-        val fis: InputStream = FileInputStream(file)
-        val response = newChunkedResponse(Response.Status.OK, mime, fis)
-        response.addHeader("Content-Disposition", "inline; filename=\"${file.name}\"")
-        response.addHeader("Content-Length", file.length().toString())
-        response.addHeader("Access-Control-Allow-Origin", "*")
-        return response
+        val rangeHeader = session.headers["range"] ?: session.headers["Range"]
+
+        if (rangeHeader != null && rangeHeader.startsWith("bytes=")) {
+            var startFrom: Long = 0
+            var endAt: Long = fileLength - 1
+            val rangeValue = rangeHeader.substring(6).trim()
+            val minusPos = rangeValue.indexOf('-')
+            if (minusPos > 0) {
+                try {
+                    startFrom = rangeValue.substring(0, minusPos).toLong()
+                    val endPart = rangeValue.substring(minusPos + 1).trim()
+                    if (endPart.isNotEmpty()) {
+                        endAt = endPart.toLong()
+                    }
+                } catch (e: NumberFormatException) {}
+            } else if (minusPos == 0) {
+                try {
+                    val count = rangeValue.substring(1).toLong()
+                    startFrom = fileLength - count
+                } catch (e: NumberFormatException) {}
+            }
+
+            if (startFrom >= fileLength) {
+                val res = newFixedLengthResponse(Response.Status.RANGE_NOT_SATISFIABLE, MIME_PLAINTEXT, "")
+                res.addHeader("Content-Range", "bytes */$fileLength")
+                res.addHeader("Access-Control-Allow-Origin", "*")
+                return res
+            }
+
+            if (endAt >= fileLength) {
+                endAt = fileLength - 1
+            }
+
+            val contentLength = endAt - startFrom + 1
+            val fis = FileInputStream(file).apply { skip(startFrom) }
+
+            val response = newFixedLengthResponse(Response.Status.PARTIAL_CONTENT, mime, fis, contentLength)
+            response.addHeader("Content-Disposition", "inline; filename=\"${file.name}\"")
+            response.addHeader("Accept-Ranges", "bytes")
+            response.addHeader("Content-Range", "bytes $startFrom-$endAt/$fileLength")
+            response.addHeader("Content-Length", contentLength.toString())
+            response.addHeader("Access-Control-Allow-Origin", "*")
+            return response
+        } else {
+            val fis = FileInputStream(file)
+            val response = newFixedLengthResponse(Response.Status.OK, mime, fis, fileLength)
+            response.addHeader("Content-Disposition", "inline; filename=\"${file.name}\"")
+            response.addHeader("Accept-Ranges", "bytes")
+            response.addHeader("Content-Length", fileLength.toString())
+            response.addHeader("Access-Control-Allow-Origin", "*")
+            return response
+        }
+    }
+
+    // ---- Download multiple files or folder as ZIP archive ----
+    private fun handleZipDownload(session: IHTTPSession): Response {
+        val pathsParam = session.parameters["paths"]?.firstOrNull()
+            ?: session.parameters["path"]?.firstOrNull() ?: ""
+        if (pathsParam.isEmpty()) return jsonError("No paths specified")
+
+        val pathList = pathsParam.split(",").map { sanitizePath(it) }.filter { it.isNotEmpty() }
+        val base = Environment.getExternalStorageDirectory()
+
+        val zipFile = File(context.cacheDir, "files_${System.currentTimeMillis()}.zip")
+        try {
+            java.util.zip.ZipOutputStream(java.io.FileOutputStream(zipFile)).use { zos ->
+                for (p in pathList) {
+                    val f = File(base, p)
+                    if (f.exists()) {
+                        addFileToZip(f, if (f.isDirectory) f.parentFile ?: base else base, zos)
+                    }
+                }
+            }
+
+            val fis = FileInputStream(zipFile)
+            val res = newFixedLengthResponse(Response.Status.OK, "application/zip", fis, zipFile.length())
+            res.addHeader("Content-Disposition", "attachment; filename=\"files.zip\"")
+            res.addHeader("Access-Control-Allow-Origin", "*")
+            return res
+        } catch (e: Exception) {
+            Log.e(TAG, "Error generating zip: ${e.message}", e)
+            return jsonError("Error creating zip: ${e.message}")
+        }
+    }
+
+    private fun addFileToZip(file: File, root: File, zos: java.util.zip.ZipOutputStream) {
+        if (file.isDirectory) {
+            val children = file.listFiles() ?: return
+            for (child in children) {
+                addFileToZip(child, root, zos)
+            }
+        } else {
+            val entryName = file.relativeTo(root).path.replace("\\", "/")
+            zos.putNextEntry(java.util.zip.ZipEntry(entryName))
+            file.inputStream().use { it.copyTo(zos) }
+            zos.closeEntry()
+        }
     }
 
     // ---- Handle multipart file upload ----
@@ -345,8 +453,12 @@ class FileHttpServer(private val myPort: Int, private val context: Context) : Na
             "png" -> "image/png"
             "gif" -> "image/gif"
             "webp" -> "image/webp"
+            "svg" -> "image/svg+xml"
+            "bmp" -> "image/bmp"
+            "ico" -> "image/x-icon"
             "mp4" -> "video/mp4"
             "mkv" -> "video/x-matroska"
+            "webm" -> "video/webm"
             "avi" -> "video/x-msvideo"
             "mov" -> "video/quicktime"
             "3gp" -> "video/3gpp"
@@ -357,11 +469,13 @@ class FileHttpServer(private val myPort: Int, private val context: Context) : Na
             "ogg" -> "audio/ogg"
             "m4a" -> "audio/mp4"
             "pdf" -> "application/pdf"
-            "txt" -> "text/plain"
+            "txt", "log" -> "text/plain"
+            "md", "markdown" -> "text/markdown"
             "html", "htm" -> "text/html"
             "css" -> "text/css"
             "js" -> "application/javascript"
             "json" -> "application/json"
+            "xml" -> "application/xml"
             "zip" -> "application/zip"
             "apk" -> "application/vnd.android.package-archive"
             else -> "application/octet-stream"

@@ -88,6 +88,12 @@ class MainActivity : AppCompatActivity() {
             copyToClipboard(binding.tvCloudUrl.text.toString())
         }
 
+        binding.btnToggleAllIps.setOnClickListener {
+            val isVisible = binding.llAllAddresses.visibility == View.VISIBLE
+            binding.llAllAddresses.visibility = if (isVisible) View.GONE else View.VISIBLE
+            binding.tvAllIpsArrow.text = if (isVisible) "▼" else "▲"
+        }
+
         binding.btnOpenBrowser.setOnClickListener {
             val url = binding.tvLanUrl.text.toString()
             if (url.startsWith("http")) {
@@ -254,6 +260,64 @@ class MainActivity : AppCompatActivity() {
             binding.tvCloudUrl.text = "Starting tunnel..."
             binding.tvCloudUrl.setTextColor(android.graphics.Color.parseColor("#D97706"))
             binding.btnCopyCloud.visibility = View.GONE
+        }
+
+        // Populate all available network IP addresses (IPv4 and IPv6)
+        binding.llAllAddresses.removeAllViews()
+        val addrs = serverService?.getAllNetworkAddresses() ?: emptyList()
+        if (addrs.isEmpty()) {
+            val tv = android.widget.TextView(this).apply {
+                text = "No network interfaces detected."
+                setTextColor(android.graphics.Color.parseColor("#94A3B8"))
+                textSize = 12f
+            }
+            binding.llAllAddresses.addView(tv)
+        } else {
+            for (addr in addrs) {
+                val row = android.widget.LinearLayout(this).apply {
+                    orientation = android.widget.LinearLayout.HORIZONTAL
+                    gravity = android.view.Gravity.CENTER_VERTICAL
+                    setPadding(0, (4 * resources.displayMetrics.density).toInt(), 0, (4 * resources.displayMetrics.density).toInt())
+                }
+                val infoCol = android.widget.LinearLayout(this).apply {
+                    orientation = android.widget.LinearLayout.VERTICAL
+                    layoutParams = android.widget.LinearLayout.LayoutParams(0, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                }
+                val tvLabel = android.widget.TextView(this).apply {
+                    text = addr.label
+                    textSize = 11f
+                    setTextColor(android.graphics.Color.parseColor("#64748B"))
+                    typeface = android.graphics.Typeface.DEFAULT_BOLD
+                }
+                val tvUrl = android.widget.TextView(this).apply {
+                    text = addr.url
+                    textSize = 13f
+                    setTextColor(if (addr.isIpv6) android.graphics.Color.parseColor("#7C3AED") else android.graphics.Color.parseColor("#2563EB"))
+                    typeface = android.graphics.Typeface.MONOSPACE
+                    isSingleLine = true
+                    ellipsize = android.text.TextUtils.TruncateAt.MIDDLE
+                }
+                infoCol.addView(tvLabel)
+                infoCol.addView(tvUrl)
+
+                val btnCopy = android.widget.Button(this, null, androidx.appcompat.R.attr.buttonStyleSmall).apply {
+                    text = "Copy"
+                    textSize = 11f
+                    backgroundTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#F1F5F9"))
+                    setTextColor(android.graphics.Color.parseColor("#1E293B"))
+                    layoutParams = android.widget.LinearLayout.LayoutParams(
+                        android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
+                        (32 * resources.displayMetrics.density).toInt()
+                    ).apply {
+                        marginStart = (6 * resources.displayMetrics.density).toInt()
+                    }
+                    setOnClickListener { copyToClipboard(addr.url) }
+                }
+
+                row.addView(infoCol)
+                row.addView(btnCopy)
+                binding.llAllAddresses.addView(row)
+            }
         }
     }
 

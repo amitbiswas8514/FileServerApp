@@ -38,16 +38,17 @@
     min-width: 0;
   }
   .header-icon {
-    width: 30px;
-    height: 30px;
-    min-width: 30px;
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
     background: linear-gradient(135deg, #e67e22, #d35400);
     border-radius: 6px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 16px;
+    font-size: 18px;
     box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+    cursor: pointer;
   }
   .header-titles {
     display: flex;
@@ -83,7 +84,10 @@
     padding: 3px 8px;
     border-radius: 4px;
     border: 1px solid #48525e;
+    cursor: pointer;
+    transition: background 0.15s;
   }
+  .device-name:hover { background: #404854; }
   .header-btn {
     background: #323840;
     border: 1px solid #48525e;
@@ -95,9 +99,10 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 600;
     gap: 4px;
+    transition: all 0.15s;
   }
   .header-btn:hover { background: #424b56; color: #fff; }
 
@@ -145,10 +150,10 @@
 
   /* Left Pane: Tree View */
   .left-pane {
-    width: 280px;
-    min-width: 220px;
+    width: 290px;
+    min-width: 230px;
     max-width: 380px;
-    background: #e8f4f8;
+    background: #c9dfe7;
     border-right: 2px solid #37414b;
     display: flex;
     flex-direction: column;
@@ -156,56 +161,76 @@
     font-size: 0.85rem;
   }
   .storage-header {
-    background: #d4eaf1;
+    background: #b5d5e2;
     padding: 8px 12px;
-    border-bottom: 1px solid #b8dae4;
+    border-bottom: 1px solid #9dc3d2;
     display: flex;
-    align-items: center;
-    justify-content: space-between;
+    flex-direction: column;
+    gap: 4px;
     font-weight: 700;
-    color: #2b4353;
+    color: #1e3a4c;
     cursor: pointer;
     flex-shrink: 0;
   }
+  .storage-header-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
   .storage-info {
-    font-size: 0.75rem;
-    color: #4a6b82;
-    font-weight: normal;
+    font-size: 0.73rem;
+    color: #355870;
+    font-weight: 600;
+  }
+  .storage-bar-bg {
+    width: 100%;
+    height: 4px;
+    background: #9bc0cf;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .storage-bar-fill {
+    height: 100%;
+    background: #0284c7;
+    width: 0%;
+    transition: width 0.3s;
   }
   .tree-container {
     padding: 6px 0;
     overflow-y: auto;
+    flex: 1;
   }
   .tree-node {
     display: flex;
     align-items: center;
-    padding: 4px 8px 4px 18px;
+    padding: 4px 8px 4px 14px;
     cursor: pointer;
-    color: #2d3748;
+    color: #1e293b;
     position: relative;
     white-space: nowrap;
     text-overflow: ellipsis;
     overflow: hidden;
+    transition: background 0.12s;
   }
   .tree-node:hover {
-    background: #d8edf3;
+    background: #b9d8e5;
   }
   .tree-node.active {
-    background: #c3e4ee;
-    font-weight: 600;
-    color: #1a365d;
+    background: #a4ccdc;
+    font-weight: 700;
+    color: #0f172a;
   }
   .tree-toggle {
-    width: 14px;
+    width: 16px;
     font-size: 9px;
-    color: #3182ce;
+    color: #0284c7;
     display: inline-block;
     cursor: pointer;
     text-align: center;
     margin-right: 4px;
   }
   .tree-icon {
-    font-size: 16px;
+    font-size: 15px;
     margin-right: 6px;
   }
   .tree-name {
@@ -214,10 +239,10 @@
   }
   .tree-children {
     display: none;
-    padding-left: 14px;
+    padding-left: 12px;
     position: relative;
-    border-left: 1px dashed #7fc1d3;
-    margin-left: 24px;
+    border-left: 1px dashed #649bb0;
+    margin-left: 20px;
   }
   .tree-children.open {
     display: block;
@@ -237,10 +262,10 @@
   .action-toolbar {
     background: #bedce6;
     border-bottom: 1px solid #a3cad8;
-    padding: 6px 10px;
+    padding: 5px 8px;
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     flex-shrink: 0;
@@ -256,42 +281,88 @@
     background: #eef7fa;
     border: 1px solid #9dc3d2;
     border-radius: 4px;
-    height: 32px;
-    min-width: 32px;
-    padding: 0 8px;
+    height: 30px;
+    min-width: 30px;
+    padding: 0 7px;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     font-size: 13px;
     font-weight: 500;
-    color: #2d3748;
+    color: #1e293b;
     transition: all 0.15s ease;
     box-shadow: 0 1px 2px rgba(0,0,0,0.06);
     white-space: nowrap;
     flex-shrink: 0;
+    gap: 4px;
   }
   .tool-btn:hover {
     background: #ffffff;
-    border-color: #3182ce;
-    color: #3182ce;
+    border-color: #0284c7;
+    color: #0284c7;
   }
   .tool-btn.danger:hover {
-    border-color: #e53e3e;
-    color: #e53e3e;
+    border-color: #ef4444;
+    color: #ef4444;
   }
   .tool-btn:active {
     transform: translateY(1px);
   }
+  
+  /* Search input in toolbar */
+  .search-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-width: 140px;
+    max-width: 220px;
+    flex: 1;
+  }
+  .search-input {
+    width: 100%;
+    height: 28px;
+    padding: 2px 24px 2px 8px;
+    font-size: 12px;
+    border: 1px solid #9dc3d2;
+    border-radius: 4px;
+    background: #ffffff;
+    color: #1e293b;
+    outline: none;
+  }
+  .search-input:focus {
+    border-color: #0284c7;
+    box-shadow: 0 0 0 1px #0284c7;
+  }
+  .search-clear {
+    position: absolute;
+    right: 6px;
+    color: #94a3b8;
+    cursor: pointer;
+    font-size: 12px;
+    display: none;
+  }
+
+  .sort-select {
+    height: 28px;
+    background: #eef7fa;
+    border: 1px solid #9dc3d2;
+    border-radius: 4px;
+    font-size: 11px;
+    padding: 0 4px;
+    color: #1e293b;
+    outline: none;
+    cursor: pointer;
+  }
+
   .count-badge {
     background: #9bc0cf;
     border: 1px solid #82abbc;
     border-radius: 4px;
-    padding: 4px 8px;
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: #1a365d;
-    margin: 0 2px;
+    padding: 3px 7px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #0f172a;
     white-space: nowrap;
     flex-shrink: 0;
   }
@@ -310,23 +381,32 @@
     overflow-x: auto;
     flex-shrink: 0;
   }
-  .path-bar span { font-weight: 600; margin-right: 4px; }
+  .path-bar span.label { font-weight: 700; margin-right: 6px; }
+  .path-crumb {
+    color: #0284c7;
+    cursor: pointer;
+    text-decoration: underline;
+    margin: 0 2px;
+  }
+  .path-crumb:hover { color: #0369a1; }
+  .path-separator { color: #64748b; margin: 0 2px; }
 
-  /* Grid Area */
+  /* Grid Area (Matching X-plore Screenshot with dividers) */
   .grid-area {
     flex: 1;
-    padding: 12px;
+    padding: 10px;
     overflow-y: auto;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
     grid-auto-rows: max-content;
-    gap: 12px 10px;
+    gap: 8px;
     align-content: flex-start;
   }
   .grid-area.list-view {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 3px;
+    padding: 6px;
   }
 
   /* File / Folder Card (X-plore Style) */
@@ -334,65 +414,73 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 8px 4px;
-    border-radius: 6px;
+    padding: 8px 6px;
+    border-radius: 4px;
     cursor: pointer;
-    border: 1px solid transparent;
-    transition: background 0.15s;
+    border: 1px solid #c0d8e2;
+    background: rgba(255,255,255,0.25);
+    transition: all 0.12s;
     text-align: center;
     position: relative;
+    min-height: 85px;
+    justify-content: flex-start;
   }
   .grid-item:hover {
-    background: rgba(255,255,255,0.4);
-    border-color: #a0c4d4;
+    background: rgba(255,255,255,0.7);
+    border-color: #7bb5cc;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
   }
   .grid-item.selected {
-    background: #b5dae8;
-    border-color: #3182ce;
-    box-shadow: 0 0 0 1px #3182ce;
+    background: #b0d7e7;
+    border-color: #0284c7;
+    box-shadow: 0 0 0 1px #0284c7;
   }
   .item-icon-wrapper {
     position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: 6px;
+    margin-bottom: 5px;
+    width: 100%;
+    min-height: 40px;
   }
   .item-arrow {
     position: absolute;
-    left: -10px;
-    color: #3182ce;
+    left: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #0284c7;
     font-size: 10px;
   }
   
   /* 3D Skeuomorphic Folder Icon */
   .folder-3d {
-    width: 48px;
-    height: 38px;
+    width: 44px;
+    height: 36px;
     position: relative;
-    filter: drop-shadow(0 3px 4px rgba(0,0,0,0.22));
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,0.22));
   }
   .folder-back {
     position: absolute;
-    width: 48px;
-    height: 34px;
+    width: 44px;
+    height: 32px;
     bottom: 0;
     background: linear-gradient(to bottom, #f39c12, #d68910);
-    border-radius: 5px 8px 5px 5px;
+    border-radius: 4px 7px 4px 4px;
   }
   .folder-tab {
     position: absolute;
     top: 0;
     left: 0;
-    width: 20px;
-    height: 10px;
+    width: 18px;
+    height: 9px;
     background: #f39c12;
     border-radius: 4px 6px 0 0;
   }
   .folder-paper {
     position: absolute;
-    width: 40px;
-    height: 24px;
+    width: 36px;
+    height: 22px;
     bottom: 6px;
     left: 4px;
     background: #ffffff;
@@ -401,28 +489,37 @@
   }
   .folder-front {
     position: absolute;
-    width: 48px;
-    height: 28px;
+    width: 44px;
+    height: 26px;
     bottom: 0;
     background: linear-gradient(to bottom, #f8b739, #e67e22);
-    border-radius: 0 0 5px 5px;
-    box-shadow: 0 -1px 3px rgba(0,0,0,0.12);
+    border-radius: 0 0 4px 4px;
+    box-shadow: 0 -1px 2px rgba(0,0,0,0.12);
   }
 
-  /* File Icons */
-  .file-icon {
-    width: 42px;
+  /* Thumbnail & File Icon */
+  .item-thumb {
+    width: 44px;
     height: 38px;
+    object-fit: cover;
+    border-radius: 4px;
+    border: 1px solid #9dc3d2;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+  }
+  .file-icon {
+    width: 40px;
+    height: 36px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 28px;
-    filter: drop-shadow(0 2px 3px rgba(0,0,0,0.2));
+    font-size: 26px;
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,0.18));
   }
 
   .item-name {
-    font-size: 0.8rem;
-    color: #1a202c;
+    font-size: 0.78rem;
+    color: #0f172a;
+    font-weight: 500;
     word-break: break-word;
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -433,40 +530,44 @@
   }
   .item-details {
     font-size: 0.68rem;
-    color: #4a5568;
+    color: #475569;
     margin-top: 2px;
   }
 
   /* List View Styling */
   .grid-area.list-view .grid-item {
     flex-direction: row;
-    padding: 6px 10px;
-    border-radius: 4px;
+    padding: 5px 8px;
+    border-radius: 3px;
     text-align: left;
     justify-content: flex-start;
+    min-height: auto;
+    border-color: #cadfe7;
   }
   .grid-area.list-view .item-icon-wrapper {
     margin-bottom: 0;
-    margin-right: 12px;
+    margin-right: 10px;
+    width: auto;
+    min-height: auto;
   }
-  .grid-area.list-view .folder-3d {
-    width: 32px;
-    height: 26px;
-  }
-  .grid-area.list-view .folder-back { width: 32px; height: 23px; }
-  .grid-area.list-view .folder-tab { width: 14px; height: 7px; }
-  .grid-area.list-view .folder-paper { width: 26px; height: 16px; left: 3px; bottom: 4px; }
-  .grid-area.list-view .folder-front { width: 32px; height: 19px; }
-  .grid-area.list-view .file-icon { width: 32px; height: 26px; font-size: 20px; }
+  .grid-area.list-view .item-arrow { display: none; }
+  .grid-area.list-view .folder-3d { width: 28px; height: 23px; }
+  .grid-area.list-view .folder-back { width: 28px; height: 20px; }
+  .grid-area.list-view .folder-tab { width: 12px; height: 6px; }
+  .grid-area.list-view .folder-paper { width: 22px; height: 14px; left: 3px; bottom: 3px; }
+  .grid-area.list-view .folder-front { width: 28px; height: 16px; }
+  .grid-area.list-view .file-icon { width: 28px; height: 23px; font-size: 18px; }
+  .grid-area.list-view .item-thumb { width: 28px; height: 28px; }
   .grid-area.list-view .item-name {
     flex: 1;
     -webkit-line-clamp: 1;
-    font-size: 0.85rem;
+    font-size: 0.82rem;
   }
   .grid-area.list-view .item-details {
     margin-top: 0;
     margin-left: 12px;
-    font-size: 0.75rem;
+    font-size: 0.72rem;
+    white-space: nowrap;
   }
 
   /* Bottom Footer */
@@ -491,8 +592,8 @@
   .modal-overlay {
     position: fixed;
     top: 0; left: 0; right: 0; bottom: 0;
-    background: rgba(0,0,0,0.6);
-    backdrop-filter: blur(2px);
+    background: rgba(0,0,0,0.65);
+    backdrop-filter: blur(3px);
     display: none;
     align-items: center;
     justify-content: center;
@@ -503,7 +604,7 @@
     background: #ffffff;
     border-radius: 8px;
     width: 90%;
-    max-width: 400px;
+    max-width: 440px;
     box-shadow: 0 10px 25px rgba(0,0,0,0.4);
     overflow: hidden;
     animation: popIn 0.18s ease;
@@ -513,13 +614,14 @@
     to { transform: scale(1); opacity: 1; }
   }
   .modal-header {
-    background: #2b3a30;
+    background: #25282c;
     color: #ffffff;
     padding: 10px 14px;
     font-weight: 700;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    border-bottom: 1px solid #3d4550;
   }
   .modal-body { padding: 16px; }
   .modal-input {
@@ -530,7 +632,7 @@
     font-size: 0.95rem;
     outline: none;
   }
-  .modal-input:focus { border-color: #3182ce; }
+  .modal-input:focus { border-color: #0284c7; }
   .modal-footer {
     padding: 10px 14px;
     background: #edf2f7;
@@ -539,39 +641,204 @@
     gap: 8px;
   }
 
-  /* Preview Modal */
+  /* Multi-IP Modal */
+  .ip-card-item {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .ip-card-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #64748b;
+  }
+  .ip-card-url {
+    font-size: 0.85rem;
+    font-family: monospace;
+    font-weight: 600;
+    color: #0284c7;
+    margin-top: 2px;
+    word-break: break-all;
+  }
+  .ip-card-url.ipv6 {
+    color: #7c3aed;
+  }
+
+  /* Rich File Preview Modal & Carousel */
   .preview-modal-box {
-    max-width: 800px;
+    max-width: 900px;
     width: 95%;
-    max-height: 85vh;
+    max-height: 90vh;
     display: flex;
     flex-direction: column;
-  }
-  .preview-body {
-    flex: 1;
-    overflow: auto;
-    background: #1a202c;
+    background: #1e293b;
+    border-radius: 8px;
     color: #e2e8f0;
-    padding: 12px;
+    position: relative;
+  }
+  .preview-header {
+    background: #0f172a;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #334155;
+  }
+  .preview-title-box {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding-right: 12px;
+  }
+  .preview-filename {
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: #f8fafc;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .preview-counter {
+    font-size: 0.72rem;
+    color: #94a3b8;
+  }
+  .preview-container {
+    position: relative;
+    flex: 1;
     display: flex;
     align-items: center;
     justify-content: center;
-    min-height: 250px;
+    overflow: hidden;
+    min-height: 300px;
+    background: #090d16;
   }
-  .preview-body img, .preview-body video {
-    max-width: 100%;
-    max-height: 70vh;
-    border-radius: 4px;
-  }
-  .preview-body pre {
-    text-align: left;
-    white-space: pre-wrap;
-    font-family: monospace;
-    font-size: 0.8rem;
-    line-height: 1.4;
+  .preview-body {
     width: 100%;
     height: 100%;
     overflow: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+  }
+  .preview-body img {
+    max-width: 100%;
+    max-height: 68vh;
+    object-fit: contain;
+    border-radius: 4px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+  }
+  .preview-body video {
+    max-width: 100%;
+    max-height: 68vh;
+    border-radius: 4px;
+    background: #000;
+    outline: none;
+  }
+  .preview-body audio {
+    width: 80%;
+    max-width: 500px;
+  }
+  .preview-body iframe {
+    width: 100%;
+    height: 68vh;
+    border: none;
+    background: #fff;
+    border-radius: 4px;
+  }
+  .preview-code-box {
+    width: 100%;
+    height: 68vh;
+    overflow: auto;
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 12px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.8rem;
+    line-height: 1.45;
+    border-radius: 4px;
+    text-align: left;
+    white-space: pre;
+  }
+  .preview-markdown-box {
+    width: 100%;
+    height: 68vh;
+    overflow: auto;
+    background: #ffffff;
+    color: #1e293b;
+    padding: 20px;
+    border-radius: 4px;
+    text-align: left;
+    line-height: 1.6;
+    font-size: 0.9rem;
+  }
+  .preview-markdown-box h1, .preview-markdown-box h2, .preview-markdown-box h3 {
+    margin-top: 14px;
+    margin-bottom: 8px;
+    color: #0f172a;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 4px;
+  }
+  .preview-markdown-box p { margin-bottom: 10px; }
+  .preview-markdown-box code {
+    background: #f1f5f9;
+    padding: 2px 4px;
+    border-radius: 3px;
+    font-family: monospace;
+    color: #0284c7;
+  }
+  .preview-markdown-box pre {
+    background: #1e293b;
+    color: #f8fafc;
+    padding: 12px;
+    border-radius: 6px;
+    overflow-x: auto;
+    margin: 10px 0;
+  }
+
+  /* Carousel Navigation Arrows */
+  .carousel-nav-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(15, 23, 42, 0.7);
+    color: #ffffff;
+    border: 1px solid rgba(255,255,255,0.2);
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    cursor: pointer;
+    z-index: 10;
+    transition: all 0.15s ease;
+  }
+  .carousel-nav-btn:hover {
+    background: rgba(2, 132, 199, 0.9);
+    border-color: #38bdf8;
+    transform: translateY(-50%) scale(1.08);
+  }
+  .carousel-prev { left: 12px; }
+  .carousel-next { right: 12px; }
+  .carousel-nav-btn:disabled {
+    opacity: 0.2;
+    cursor: not-allowed;
+  }
+
+  .preview-footer {
+    background: #0f172a;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid #334155;
   }
 
   /* Toast Notification */
@@ -600,44 +867,35 @@
     display: none;
     align-items: center;
     justify-content: center;
-    z-index: 9999;
-    padding: 16px;
+    z-index: 3000;
   }
   .pin-overlay.open { display: flex; }
   .pin-card {
-    background: rgba(30, 41, 59, 0.85);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
-    border-radius: 16px;
-    padding: 24px 20px;
-    max-width: 320px;
-    width: 100%;
-    text-align: center;
-    color: #f8fafc;
+    background: rgba(30, 41, 59, 0.9);
     backdrop-filter: blur(12px);
+    border: 1px solid #475569;
+    border-radius: 16px;
+    padding: 28px 24px;
+    width: 90%;
+    max-width: 320px;
+    text-align: center;
+    color: #ffffff;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+    animation: popIn 0.25s ease;
   }
   .pin-lock-icon {
-    font-size: 38px;
-    margin-bottom: 8px;
+    font-size: 2.8rem;
+    margin-bottom: 10px;
   }
-  .pin-card h2 {
-    font-size: 1.25rem;
-    font-weight: 700;
-    margin-bottom: 4px;
-    color: #f8fafc;
-  }
-  .pin-card p {
-    font-size: 0.8rem;
-    color: #94a3b8;
-    margin-bottom: 16px;
-  }
+  .pin-card h2 { font-size: 1.25rem; font-weight: 700; margin-bottom: 4px; }
+  .pin-card p { font-size: 0.82rem; color: #94a3b8; margin-bottom: 20px; }
   .pin-dots {
     display: flex;
     justify-content: center;
     gap: 12px;
-    margin-bottom: 20px;
+    margin-bottom: 24px;
   }
-  .dot {
+  .pin-dots .dot {
     width: 14px;
     height: 14px;
     border-radius: 50%;
@@ -645,132 +903,73 @@
     background: transparent;
     transition: all 0.15s ease;
   }
-  .dot.filled {
+  .pin-dots .dot.filled {
     background: #38bdf8;
-    box-shadow: 0 0 8px #38bdf8;
+    box-shadow: 0 0 10px #38bdf8;
   }
   .pin-numpad {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 10px;
-    margin-bottom: 14px;
+    margin-bottom: 16px;
   }
   .num-key {
     background: #334155;
     border: 1px solid #475569;
     color: #ffffff;
-    font-size: 1.35rem;
+    font-size: 1.3rem;
     font-weight: 600;
-    height: 48px;
-    border-radius: 8px;
+    padding: 12px 0;
+    border-radius: 10px;
     cursor: pointer;
-    transition: all 0.1s ease;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    transition: all 0.12s ease;
   }
   .num-key:hover { background: #475569; }
-  .num-key:active { transform: scale(0.96); background: #0284c7; }
-  .num-key.fn-key {
-    background: #1e293b;
-    font-size: 1.15rem;
-  }
-  .num-key.submit-key {
-    background: #0284c7;
-    border-color: #38bdf8;
-  }
+  .num-key:active { transform: scale(0.94); }
+  .num-key.fn-key { font-size: 1.1rem; color: #94a3b8; }
+  .num-key.submit-key { background: #0284c7; border-color: #38bdf8; color: #fff; }
+  .num-key.submit-key:hover { background: #0369a1; }
   .pin-error {
     color: #f87171;
-    font-size: 0.8rem;
-    font-weight: 600;
+    font-size: 0.82rem;
     min-height: 20px;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
+  }
+  .shake { animation: shake 0.3s cubic-bezier(.36,.07,.19,.97) both; }
+  @keyframes shake {
+    10%, 90% { transform: translate3d(-2px, 0, 0); }
+    20%, 80% { transform: translate3d(4px, 0, 0); }
+    30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
+    40%, 60% { transform: translate3d(6px, 0, 0); }
   }
   .pin-credit {
     font-size: 0.72rem;
     color: #64748b;
-    margin-top: 4px;
-  }
-  .shake {
-    animation: shake 0.3s ease;
-  }
-  @keyframes shake {
-    0%, 100% { transform: translateX(0); }
-    20%, 60% { transform: translateX(-8px); }
-    40%, 80% { transform: translateX(8px); }
+    margin-top: 10px;
   }
 
-  /* Responsive Rules for Small Devices (Mobile Phones) */
+  /* Responsive Mobile Tweaks */
   @media (max-width: 768px) {
-    body {
-      padding: 0;
-      border-radius: 0;
-    }
-    .top-header {
-      border-radius: 0;
-      border-left: none;
-      border-right: none;
-      padding: 8px 10px;
-    }
-    .header-title {
-      font-size: 0.95rem;
-    }
-    .device-name {
-      display: none;
-    }
-    .mobile-tabs {
-      display: flex;
-      border-left: none;
-      border-right: none;
-    }
-    .explorer-window {
-      border-left: none;
-      border-right: none;
-      border-bottom: none;
-    }
-    /* In mobile mode, switch between tree and right pane */
+    body { padding: 4px; }
+    .top-header { border-radius: 6px 6px 0 0; padding: 6px 10px; }
+    .header-title { font-size: 0.95rem; }
+    .mobile-tabs { display: flex; }
+    .explorer-window { flex-direction: row; }
     .left-pane {
-      display: none;
       width: 100%;
-      min-width: 100%;
       max-width: 100%;
-      border-right: none;
-    }
-    .left-pane.mobile-active {
-      display: flex;
-    }
-    .right-pane {
       display: none;
-      width: 100%;
-    }
-    .right-pane.mobile-active {
-      display: flex;
-    }
-    .action-toolbar {
-      padding: 6px 8px;
-      gap: 4px;
-    }
-    .tool-btn {
-      height: 30px;
-      min-width: 30px;
-      padding: 0 6px;
-      font-size: 12px;
-    }
-    .count-badge {
-      font-size: 0.7rem;
-      padding: 3px 6px;
-    }
-    .grid-area {
-      padding: 8px;
-      gap: 8px 6px;
-      grid-template-columns: repeat(auto-fill, minmax(95px, 1fr));
-    }
-    .app-footer {
-      border-radius: 0;
-      border-left: none;
       border-right: none;
-      padding: 4px 10px;
     }
+    .left-pane.mobile-active { display: flex; }
+    .right-pane { display: none; }
+    .right-pane.mobile-active { display: flex; }
+    .grid-area {
+      grid-template-columns: repeat(auto-fill, minmax(95px, 1fr));
+      gap: 6px;
+      padding: 6px;
+    }
+    .carousel-nav-btn { width: 36px; height: 36px; font-size: 16px; }
   }
 </style>
 </head>
@@ -779,23 +978,24 @@
   <!-- Top Header Bar -->
   <header class="top-header">
     <div class="header-left">
-      <div class="header-icon">📁</div>
+      <div class="header-icon" title="X-plore File Manager">📁</div>
       <div class="header-titles">
         <div class="header-title">X-plore WiFi file manager</div>
-        <div class="dev-badge">✨ Developed by Amit (@decode_with_amit)</div>
+        <div class="dev-badge">by Amit (@decode_with_amit)</div>
       </div>
     </div>
     <div class="header-right">
-      <div class="device-name" id="device-model">Android Storage</div>
-      <button class="header-btn" id="btn-lock" style="display:none" onclick="logoutSession()" title="Lock Web Page">🔒 Lock</button>
-      <button class="header-btn" onclick="toggleSelectAll()" title="Select All">✔</button>
+      <div class="device-name" id="device-model" onclick="openIpModal()" title="View all device network IPs">Device: Android</div>
+      <button class="header-btn" onclick="openIpModal()" title="All Network Addresses (IPv4 &amp; IPv6)">🌐 IPs</button>
+      <button class="header-btn" id="btn-lock" style="display:none" onclick="logoutSession()" title="Lock Web Interface">🔒 Lock</button>
+      <button class="header-btn" onclick="showAboutModal()" title="About">ℹ</button>
     </div>
   </header>
 
-  <!-- Mobile View Switcher (Only visible on small screens) -->
-  <div class="mobile-tabs" id="mobile-tabs">
-    <button class="tab-btn active" id="tab-files" onclick="switchMobileTab('files')">📄 Files Explorer</button>
-    <button class="tab-btn" id="tab-tree" onclick="switchMobileTab('tree')">📁 Folders Tree</button>
+  <!-- Mobile Tab Switcher -->
+  <div class="mobile-tabs">
+    <div class="tab-btn active" id="tab-files" onclick="switchMobileTab('files')">📁 Files Explorer</div>
+    <div class="tab-btn" id="tab-tree" onclick="switchMobileTab('tree')">🌳 Storage Tree</div>
   </div>
 
   <!-- Main Dual-Pane Window -->
@@ -803,9 +1003,14 @@
     
     <!-- Left Pane: Directory Tree -->
     <div class="left-pane" id="left-pane">
-      <div class="storage-header" onclick="navigateToPath('')">
-        <div>📁 0 (Internal shared storage)</div>
+      <div class="storage-header" onclick="navigateToPath('')" title="Root Directory">
+        <div class="storage-header-title">
+          <span>📁 0 (Internal shared storage)</span>
+        </div>
         <div class="storage-info" id="storage-stats">Free ...</div>
+        <div class="storage-bar-bg">
+          <div class="storage-bar-fill" id="storage-bar-fill"></div>
+        </div>
       </div>
       <div class="tree-container" id="tree-root">
         <!-- Tree nodes dynamically loaded -->
@@ -817,12 +1022,29 @@
       
       <!-- Toolbar -->
       <div class="action-toolbar">
-        <button class="tool-btn" title="Up to Parent Directory" onclick="goUpDirectory()">⬆</button>
+        <button class="tool-btn" title="Up to Parent Directory" onclick="goUpDirectory()">⬆ Up</button>
         <button class="tool-btn danger" title="Delete Selected" onclick="confirmDelete()">🗑</button>
         <button class="tool-btn" title="New Folder" onclick="openNewFolderModal()">📁➕</button>
         <button class="tool-btn" title="Rename" onclick="openRenameModal()">✏</button>
         <button class="tool-btn" title="Upload Files" onclick="document.getElementById('file-upload-input').click()">⬆ Upload</button>
-        <button class="tool-btn" title="Download Selected" onclick="downloadSelected()">⬇ Download</button>
+        <button class="tool-btn" title="Download Selected (or ZIP for multiple)" onclick="downloadSelected()">⬇ Download</button>
+        
+        <!-- Live Search Bar -->
+        <div class="search-wrapper">
+          <input type="text" class="search-input" id="search-input" placeholder="🔍 Filter files..." oninput="onSearchInput(this.value)">
+          <span class="search-clear" id="search-clear" onclick="clearSearch()">✕</span>
+        </div>
+
+        <!-- Sort selector -->
+        <select class="sort-select" id="sort-select" onchange="onSortChange(this.value)" title="Sort Files">
+          <option value="name_asc">Name (A-Z)</option>
+          <option value="name_desc">Name (Z-A)</option>
+          <option value="size_desc">Size (Large)</option>
+          <option value="size_asc">Size (Small)</option>
+          <option value="date_desc">Date (Newest)</option>
+          <option value="date_asc">Date (Oldest)</option>
+        </select>
+
         <div class="count-badge" id="item-counter">[ 0 ] 0 selected</div>
         <div class="spacer"></div>
         <button class="tool-btn" title="Toggle Grid / List View" onclick="toggleViewMode()">👁</button>
@@ -832,7 +1054,8 @@
 
       <!-- Breadcrumb Path Bar -->
       <div class="path-bar" id="path-bar">
-        <span>Path:</span> /storage/emulated/0
+        <span class="label">Path:</span>
+        <span id="breadcrumb-content">/storage/emulated/0</span>
       </div>
 
       <!-- File Grid Area -->
@@ -864,7 +1087,7 @@
       </div>
       <div class="modal-footer">
         <button class="tool-btn" onclick="closeModal('new-folder-modal')">Cancel</button>
-        <button class="tool-btn" style="background:#3182ce;color:#fff;border-color:#3182ce" onclick="createFolder()">Create</button>
+        <button class="tool-btn" style="background:#0284c7;color:#fff;border-color:#0284c7" onclick="createFolder()">Create</button>
       </div>
     </div>
   </div>
@@ -881,23 +1104,86 @@
       </div>
       <div class="modal-footer">
         <button class="tool-btn" onclick="closeModal('rename-modal')">Cancel</button>
-        <button class="tool-btn" style="background:#3182ce;color:#fff;border-color:#3182ce" onclick="applyRename()">Rename</button>
+        <button class="tool-btn" style="background:#0284c7;color:#fff;border-color:#0284c7" onclick="applyRename()">Rename</button>
       </div>
     </div>
   </div>
 
-  <!-- Preview Modal -->
-  <div class="modal-overlay" id="preview-modal">
-    <div class="modal-box preview-modal-box">
+  <!-- Multi-IPs Modal (IPv4 & IPv6 Discovery) -->
+  <div class="modal-overlay" id="ip-modal">
+    <div class="modal-box" style="max-width: 500px;">
       <div class="modal-header">
-        <span id="preview-filename">Preview</span>
-        <span style="cursor:pointer" onclick="closeModal('preview-modal')">✕</span>
+        <span>🌐 Available Network IPs (IPv4 &amp; IPv6)</span>
+        <span style="cursor:pointer" onclick="closeModal('ip-modal')">✕</span>
       </div>
-      <div class="preview-body" id="preview-body"></div>
-      <div class="modal-footer" style="background:#2d3748">
-        <button class="tool-btn" id="preview-download-btn">⬇ Download</button>
-        <button class="tool-btn" onclick="closeModal('preview-modal')">Close</button>
+      <div class="modal-body" style="max-height: 380px; overflow-y: auto;">
+        <p style="font-size:0.8rem;color:#64748b;margin-bottom:12px;">
+          Connect to this device from any phone, PC, or tablet on your network:
+        </p>
+        <div id="ip-list-container">
+          <div style="color:#94a3b8;font-size:0.85rem">Loading network addresses...</div>
+        </div>
       </div>
+      <div class="modal-footer">
+        <button class="tool-btn" onclick="closeModal('ip-modal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- About Modal -->
+  <div class="modal-overlay" id="about-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span>About X-plore WiFi Server</span>
+        <span style="cursor:pointer" onclick="closeModal('about-modal')">✕</span>
+      </div>
+      <div class="modal-body" style="text-align:center;padding:24px 16px;">
+        <div style="font-size:2.5rem;margin-bottom:10px;">📁</div>
+        <h3 style="font-size:1.1rem;margin-bottom:6px;color:#0f172a">X-plore WiFi File Manager</h3>
+        <p style="font-size:0.85rem;color:#475569;margin-bottom:14px;">High-speed wireless file server with Cloudflare tunnel, dual-stack IPv4/IPv6, PIN security, and rich media carousel.</p>
+        <div style="background:#f1f5f9;border-radius:6px;padding:10px;font-size:0.82rem;color:#1e293b;margin-bottom:14px;">
+          Developed with ❤️ by <strong>Amit Biswas</strong><br>
+          <a href="https://github.com/amitbiswas8514" target="_blank" style="color:#0284c7;text-decoration:none;font-weight:600">@amitbiswas8514</a> • 
+          <span style="color:#059669;font-weight:600">@decode_with_amit</span>
+        </div>
+        <p style="font-size:0.75rem;color:#94a3b8">Version 1.2.0 • Android Native HTTP/2</p>
+      </div>
+      <div class="modal-footer">
+        <button class="tool-btn" onclick="closeModal('about-modal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rich Media File Preview Modal (with Carousel Navigation) -->
+  <div class="modal-overlay" id="preview-modal">
+    <div class="preview-modal-box">
+      
+      <!-- Preview Header -->
+      <div class="preview-header">
+        <div class="preview-title-box">
+          <div class="preview-filename" id="preview-filename">Preview</div>
+          <div class="preview-counter" id="preview-counter">1 of 1</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button class="tool-btn" id="preview-copy-btn" style="display:none" onclick="copyPreviewText()">📋 Copy</button>
+          <button class="tool-btn" id="preview-download-btn">⬇ Download</button>
+          <button class="tool-btn" onclick="closeModal('preview-modal')">✕</button>
+        </div>
+      </div>
+
+      <!-- Preview Body with Carousel Nav -->
+      <div class="preview-container">
+        <button class="carousel-nav-btn carousel-prev" id="carousel-prev" onclick="navigateCarousel(-1)" title="Previous (Left Arrow)">◀</button>
+        <div class="preview-body" id="preview-body"></div>
+        <button class="carousel-nav-btn carousel-next" id="carousel-next" onclick="navigateCarousel(1)" title="Next (Right Arrow)">▶</button>
+      </div>
+
+      <!-- Preview Footer -->
+      <div class="preview-footer">
+        <div id="preview-meta" style="font-size:0.75rem;color:#94a3b8">--</div>
+        <div style="font-size:0.75rem;color:#64748b">Use ◀ ▶ arrow keys to navigate</div>
+      </div>
+
     </div>
   </div>
 
@@ -940,11 +1226,21 @@
 <script>
   let currentPath = '';
   let currentFiles = [];
+  let displayedFiles = [];
   let selectedItems = new Set();
   let isListView = false;
   let enteredPin = '';
   let authToken = localStorage.getItem('fileserver_token') || '';
   let isPinProtectionActive = false;
+  let networkAddresses = [];
+
+  // Carousel preview state
+  let previewList = [];
+  let currentPreviewIndex = -1;
+  let currentPreviewText = '';
+
+  // Sort state
+  let currentSort = 'name_asc';
 
   // --- Auth & API Fetch Wrapper ---
   function apiFetch(url, options = {}) {
@@ -954,7 +1250,6 @@
     }
     return fetch(url, options).then(async res => {
       if (res.status === 401) {
-        // Auth required or expired
         showPinOverlay();
         throw new Error('Unauthorized');
       }
@@ -1033,9 +1328,6 @@
       enteredPin += digit;
       updatePinDots();
       document.getElementById('pin-error').textContent = '';
-      if (enteredPin.length >= 4 && enteredPin.length <= 6) {
-        // Can optionally auto-submit if standard length
-      }
     }
   }
 
@@ -1089,7 +1381,7 @@
   function triggerPinError(msg) {
     const card = document.getElementById('pin-card');
     card.classList.remove('shake');
-    void card.offsetWidth; // re-flow
+    void card.offsetWidth;
     card.classList.add('shake');
     document.getElementById('pin-error').textContent = msg;
     enteredPin = '';
@@ -1108,21 +1400,7 @@
     showPinOverlay();
   }
 
-  // Keyboard support for PIN entry
-  document.addEventListener('keydown', (e) => {
-    const overlay = document.getElementById('pin-overlay');
-    if (overlay.classList.contains('open')) {
-      if (e.key >= '0' && e.key <= '9') {
-        enterPinDigit(e.key);
-      } else if (e.key === 'Backspace') {
-        clearPinDigit();
-      } else if (e.key === 'Enter') {
-        submitPin();
-      }
-    }
-  });
-
-  // --- Device Info ---
+  // --- Device & Multi-IP Info ---
   async function loadDeviceInfo() {
     try {
       const res = await apiFetch('/api/info');
@@ -1133,11 +1411,42 @@
       if (data.freeBytes && data.totalBytes) {
         const freeGB = (data.freeBytes / (1024*1024*1024)).toFixed(2);
         const totalGB = (data.totalBytes / (1024*1024*1024)).toFixed(0);
-        document.getElementById('storage-stats').textContent = `Free ${freeGB}GB/${totalGB}GB`;
+        document.getElementById('storage-stats').textContent = `Free ${freeGB}GB / ${totalGB}GB`;
+        const usedPercent = Math.max(0, Math.min(100, Math.round(((data.totalBytes - data.freeBytes) / data.totalBytes) * 100)));
+        document.getElementById('storage-bar-fill').style.width = usedPercent + '%';
+      }
+      if (Array.isArray(data.addresses)) {
+        networkAddresses = data.addresses;
       }
     } catch (e) {
       console.warn('Info load failed', e);
     }
+  }
+
+  function openIpModal() {
+    const container = document.getElementById('ip-list-container');
+    container.innerHTML = '';
+    if (networkAddresses.length === 0) {
+      container.innerHTML = '<div style="color:#64748b;padding:8px">No network interfaces reported by server.</div>';
+    } else {
+      networkAddresses.forEach(a => {
+        const item = document.createElement('div');
+        item.className = 'ip-card-item';
+        item.innerHTML = `
+          <div>
+            <div class="ip-card-label">${escapeHtml(a.label || 'Network')} (${a.isIpv6 ? 'IPv6' : 'IPv4'})</div>
+            <div class="ip-card-url ${a.isIpv6 ? 'ipv6' : ''}">${escapeHtml(a.url)}</div>
+          </div>
+          <button class="tool-btn" onclick="copyText('${escapeHtml(a.url)}')">📋 Copy</button>
+        `;
+        container.appendChild(item);
+      });
+    }
+    document.getElementById('ip-modal').classList.add('open');
+  }
+
+  function showAboutModal() {
+    document.getElementById('about-modal').classList.add('open');
   }
 
   // --- Tree Loading ---
@@ -1152,7 +1461,7 @@
       const res = await apiFetch('/api/list?path=' + encodeURIComponent(dirPath));
       const data = await res.json();
       const items = Array.isArray(data) ? data : (data.files || []);
-      const folders = items.filter(i => i.isDir);
+      const folders = items.filter(i => i.isDir).sort((a,b) => a.name.localeCompare(b.name));
 
       parentElement.innerHTML = '';
       folders.forEach(f => {
@@ -1161,9 +1470,9 @@
         if (currentPath === f.path) node.classList.add('active');
 
         node.innerHTML = `
-          <span class="tree-toggle" data-path="${f.path}">▶</span>
+          <span class="tree-toggle" data-path="${escapeHtml(f.path)}">▶</span>
           <span class="tree-icon">📁</span>
-          <span class="tree-name" title="${f.name}">${f.name}</span>
+          <span class="tree-name" title="${escapeHtml(f.name)}">${escapeHtml(f.name)}</span>
         `;
 
         const childrenContainer = document.createElement('div');
@@ -1203,16 +1512,15 @@
   async function loadDirectory(path) {
     currentPath = path;
     selectedItems.clear();
-    updateCounter();
+    clearSearch();
 
-    // Update Path Bar
-    const pathBar = document.getElementById('path-bar');
-    pathBar.innerHTML = `<span>Path:</span> /storage/emulated/0${path ? '/' + path : ''}`;
+    renderBreadcrumb(path);
 
-    // Highlight active in tree
+    // Highlight active item in tree
     document.querySelectorAll('.tree-node').forEach(node => {
       node.classList.remove('active');
-      if (node.querySelector('.tree-name') && node.querySelector('.tree-name').title === path.split('/').pop()) {
+      const nameSpan = node.querySelector('.tree-name');
+      if (nameSpan && nameSpan.title === path.split('/').pop()) {
         node.classList.add('active');
       }
     });
@@ -1224,27 +1532,112 @@
       const res = await apiFetch('/api/list?path=' + encodeURIComponent(path));
       const data = await res.json();
       currentFiles = Array.isArray(data) ? data : (data.files || []);
-      renderGrid();
+      applyFilterAndSort();
     } catch (e) {
       console.error('Directory load error:', e);
       grid.innerHTML = '<div style="color:#e53e3e;padding:16px">Failed to load directory. Tap Refresh 🔄 to retry.</div>';
     }
   }
 
+  function renderBreadcrumb(path) {
+    const container = document.getElementById('breadcrumb-content');
+    container.innerHTML = '';
+
+    const rootCrumb = document.createElement('span');
+    rootCrumb.className = 'path-crumb';
+    rootCrumb.textContent = '/storage/emulated/0';
+    rootCrumb.onclick = () => navigateToPath('');
+    container.appendChild(rootCrumb);
+
+    if (!path) return;
+
+    const segments = path.split('/').filter(Boolean);
+    let accum = '';
+    segments.forEach(seg => {
+      accum = accum ? `${accum}/${seg}` : seg;
+      const targetPath = accum;
+
+      const sep = document.createElement('span');
+      sep.className = 'path-separator';
+      sep.textContent = ' / ';
+      container.appendChild(sep);
+
+      const crumb = document.createElement('span');
+      crumb.className = 'path-crumb';
+      crumb.textContent = seg;
+      crumb.onclick = () => navigateToPath(targetPath);
+      container.appendChild(crumb);
+    });
+  }
+
+  // --- Search & Sorting ---
+  function onSearchInput(val) {
+    const clearBtn = document.getElementById('search-clear');
+    clearBtn.style.display = val ? 'block' : 'none';
+    applyFilterAndSort();
+  }
+
+  function clearSearch() {
+    const input = document.getElementById('search-input');
+    if (input) input.value = '';
+    const clearBtn = document.getElementById('search-clear');
+    if (clearBtn) clearBtn.style.display = 'none';
+    applyFilterAndSort();
+  }
+
+  function onSortChange(sortVal) {
+    currentSort = sortVal;
+    applyFilterAndSort();
+  }
+
+  function applyFilterAndSort() {
+    const searchVal = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+    
+    // Filter
+    let filtered = currentFiles;
+    if (searchVal) {
+      filtered = currentFiles.filter(f => f.name.toLowerCase().includes(searchVal));
+    }
+
+    // Sort (folders always first)
+    filtered.sort((a, b) => {
+      if (a.isDir && !b.isDir) return -1;
+      if (!a.isDir && b.isDir) return 1;
+
+      switch(currentSort) {
+        case 'name_desc': return b.name.localeCompare(a.name);
+        case 'size_desc': return (b.size || 0) - (a.size || 0);
+        case 'size_asc': return (a.size || 0) - (b.size || 0);
+        case 'date_desc': return (b.lastModified || 0) - (a.lastModified || 0);
+        case 'date_asc': return (a.lastModified || 0) - (b.lastModified || 0);
+        case 'name_asc':
+        default:
+          return a.name.localeCompare(b.name);
+      }
+    });
+
+    displayedFiles = filtered;
+    renderGrid();
+    updateCounter();
+  }
+
   function renderGrid() {
     const grid = document.getElementById('grid-container');
     grid.innerHTML = '';
 
-    if (currentFiles.length === 0) {
-      grid.innerHTML = '<div style="color:#64748b;padding:24px;text-align:center;grid-column:1/-1">Directory is empty</div>';
+    if (displayedFiles.length === 0) {
+      grid.innerHTML = '<div style="color:#64748b;padding:24px;text-align:center;grid-column:1/-1">No files or folders found</div>';
       return;
     }
 
-    currentFiles.forEach(item => {
+    displayedFiles.forEach(item => {
       const el = document.createElement('div');
       el.className = 'grid-item' + (selectedItems.has(item.path) ? ' selected' : '');
 
       let iconHtml = '';
+      const ext = item.name.split('.').pop().toLowerCase();
+      const isImg = !item.isDir && ['jpg','jpeg','png','gif','webp','svg','bmp'].includes(ext);
+
       if (item.isDir) {
         iconHtml = `
           <div class="folder-3d">
@@ -1254,6 +1647,9 @@
             <div class="folder-front"></div>
           </div>
         `;
+      } else if (isImg) {
+        // Thumbnail lazy preview
+        iconHtml = `<img class="item-thumb" loading="lazy" src="${getMediaUrl(item.path)}" alt="${escapeHtml(item.name)}">`;
       } else {
         iconHtml = `<div class="file-icon">${getFileEmoji(item.name)}</div>`;
       }
@@ -1263,7 +1659,7 @@
           <span class="item-arrow">▶</span>
           ${iconHtml}
         </div>
-        <div class="item-name" title="${item.name}">${item.name}</div>
+        <div class="item-name" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</div>
         <div class="item-details">${item.isDir ? 'Folder' : formatSize(item.size)}</div>
       `;
 
@@ -1274,12 +1670,11 @@
           if (item.isDir) {
             navigateToPath(item.path);
           } else {
-            openPreview(item);
+            openPreviewByItem(item);
           }
         }
       };
 
-      // Right-click or long-press context selection
       el.oncontextmenu = (e) => {
         e.preventDefault();
         toggleItemSelection(item.path, el);
@@ -1302,7 +1697,9 @@
 
   function updateCounter() {
     const counter = document.getElementById('item-counter');
-    counter.textContent = `[ ${currentFiles.length} ] ${selectedItems.size} selected`;
+    const folderCount = currentFiles.filter(f => f.isDir).length;
+    const fileCount = currentFiles.length - folderCount;
+    counter.textContent = `📁 ${folderCount} 📄 ${fileCount} (${selectedItems.size} sel)`;
   }
 
   function navigateToPath(path) {
@@ -1311,16 +1708,16 @@
 
   function goUpDirectory() {
     if (!currentPath) return;
-    const parts = currentPath.split('/');
+    const parts = currentPath.split('/').filter(Boolean);
     parts.pop();
     navigateToPath(parts.join('/'));
   }
 
   function toggleSelectAll() {
-    if (selectedItems.size === currentFiles.length && currentFiles.length > 0) {
+    if (selectedItems.size === displayedFiles.length && displayedFiles.length > 0) {
       selectedItems.clear();
     } else {
-      currentFiles.forEach(f => selectedItems.add(f.path));
+      displayedFiles.forEach(f => selectedItems.add(f.path));
     }
     renderGrid();
     updateCounter();
@@ -1346,13 +1743,14 @@
 
   function getFileEmoji(name) {
     const ext = name.split('.').pop().toLowerCase();
-    if (['jpg','jpeg','png','gif','webp','svg'].includes(ext)) return '🖼';
-    if (['mp4','mkv','webm','mov','3gp'].includes(ext)) return '🎬';
-    if (['mp3','wav','ogg','flac','m4a','aac'].includes(ext)) return '🎵';
-    if (['zip','rar','7z','tar','gz'].includes(ext)) return '📦';
-    if (['pdf','doc','docx','txt','xlsx','csv'].includes(ext)) return '📄';
+    if (['jpg','jpeg','png','gif','webp','svg','bmp'].includes(ext)) return '🖼';
+    if (['mp4','mkv','webm','mov','3gp','avi'].includes(ext)) return '🎬';
+    if (['mp3','wav','ogg','flac','m4a','aac','opus'].includes(ext)) return '🎵';
+    if (['zip','rar','7z','tar','gz','bz2'].includes(ext)) return '📦';
+    if (['pdf'].includes(ext)) return '📕';
+    if (['doc','docx','txt','xlsx','csv','pptx'].includes(ext)) return '📄';
     if (['apk'].includes(ext)) return '🤖';
-    if (['html','css','js','json','kt','java','py'].includes(ext)) return '💻';
+    if (['html','css','js','json','kt','java','py','xml','md'].includes(ext)) return '💻';
     return '📄';
   }
 
@@ -1363,20 +1761,56 @@
     setTimeout(() => { toast.style.display = 'none'; }, 2200);
   }
 
-  // --- Actions ---
+  function copyText(text) {
+    navigator.clipboard.writeText(text).then(() => {
+      showToast('Copied to clipboard!');
+    }).catch(() => {
+      showToast('Failed to copy');
+    });
+  }
+
+  // --- Downloads & Batch ZIP ---
   function downloadSelected() {
     if (selectedItems.size === 0) {
-      showToast('Select files to download');
+      showToast('Select files or folders to download');
       return;
     }
-    selectedItems.forEach(path => {
-      const a = document.createElement('a');
-      a.href = getMediaUrl(path);
-      a.download = path.split('/').pop();
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-    });
+    if (selectedItems.size === 1) {
+      const path = Array.from(selectedItems)[0];
+      const item = currentFiles.find(f => f.path === path);
+      if (item && item.isDir) {
+        // Folder download via ZIP
+        triggerZipDownload([path]);
+      } else {
+        triggerSingleDownload(path);
+      }
+    } else {
+      // Multiple items -> Download as ZIP archive
+      triggerZipDownload(Array.from(selectedItems));
+    }
+  }
+
+  function triggerSingleDownload(path) {
+    const a = document.createElement('a');
+    a.href = getMediaUrl(path);
+    a.download = path.split('/').pop();
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
+  function triggerZipDownload(paths) {
+    showToast('Preparing ZIP archive download...');
+    let url = '/api/zip?paths=' + encodeURIComponent(paths.join(','));
+    if (authToken) {
+      url += '&token=' + encodeURIComponent(authToken);
+    }
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'files.zip';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
   }
 
   async function confirmDelete() {
@@ -1444,17 +1878,54 @@
   }
 
   function closeModal(id) {
-    document.getElementById(id).classList.remove('open');
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('open');
+    // Stop audio/video if closing preview
+    if (id === 'preview-modal') {
+      const body = document.getElementById('preview-body');
+      if (body) body.innerHTML = '';
+    }
   }
 
-  // --- Preview Modal ---
-  function openPreview(file) {
+  // --- Rich Preview & Carousel Implementation ---
+  function openPreviewByItem(item) {
+    // Populate preview list with all non-directory files currently displayed
+    previewList = displayedFiles.filter(f => !f.isDir);
+    currentPreviewIndex = previewList.findIndex(f => f.path === item.path);
+    if (currentPreviewIndex === -1) {
+      previewList = [item];
+      currentPreviewIndex = 0;
+    }
+    renderCurrentPreview();
+    document.getElementById('preview-modal').classList.add('open');
+  }
+
+  function navigateCarousel(delta) {
+    if (previewList.length <= 1) return;
+    const nextIndex = currentPreviewIndex + delta;
+    if (nextIndex >= 0 && nextIndex < previewList.length) {
+      currentPreviewIndex = nextIndex;
+      renderCurrentPreview();
+    }
+  }
+
+  function renderCurrentPreview() {
+    const file = previewList[currentPreviewIndex];
+    if (!file) return;
+
     const ext = file.name.split('.').pop().toLowerCase();
     const url = getMediaUrl(file.path);
+    
+    // Header & Meta info
     document.getElementById('preview-filename').textContent = file.name;
-    const body = document.getElementById('preview-body');
-    body.innerHTML = '';
+    document.getElementById('preview-counter').textContent = `${currentPreviewIndex + 1} of ${previewList.length}`;
+    document.getElementById('preview-meta').textContent = `${formatSize(file.size)} • ${ext.toUpperCase()} file`;
 
+    // Nav buttons enable/disable
+    document.getElementById('carousel-prev').disabled = (currentPreviewIndex <= 0);
+    document.getElementById('carousel-next').disabled = (currentPreviewIndex >= previewList.length - 1);
+
+    // Download button action
     document.getElementById('preview-download-btn').onclick = () => {
       const a = document.createElement('a');
       a.href = url;
@@ -1464,31 +1935,115 @@
       a.remove();
     };
 
-    if (['jpg','jpeg','png','gif','webp','svg'].includes(ext)) {
-      body.innerHTML = `<img src="${url}" alt="${file.name}">`;
-    } else if (['mp4','mkv','webm','mov','3gp'].includes(ext)) {
-      body.innerHTML = `<video src="${url}" controls autoplay playsinline></video>`;
-    } else if (['mp3','wav','ogg','flac','m4a','aac'].includes(ext)) {
-      body.innerHTML = `<audio src="${url}" controls autoplay></audio>`;
-    } else if (['txt','json','xml','html','js','css','kt','java','py','log'].includes(ext)) {
-      body.innerHTML = '<div style="color:#a0aec0">Loading text...</div>';
+    const copyBtn = document.getElementById('preview-copy-btn');
+    copyBtn.style.display = 'none';
+    currentPreviewText = '';
+
+    const body = document.getElementById('preview-body');
+    body.innerHTML = '';
+
+    if (['jpg','jpeg','png','gif','webp','svg','bmp'].includes(ext)) {
+      body.innerHTML = `<img src="${url}" alt="${escapeHtml(file.name)}">`;
+    } else if (['mp4','mkv','webm','mov','3gp','avi'].includes(ext)) {
+      body.innerHTML = `<video src="${url}" controls autoplay playsinline preload="metadata"></video>`;
+    } else if (['mp3','wav','ogg','flac','m4a','aac','opus'].includes(ext)) {
+      body.innerHTML = `
+        <div style="text-align:center;width:100%;max-width:440px;">
+          <div style="font-size:3.5rem;margin-bottom:12px;">🎵</div>
+          <div style="font-weight:700;font-size:1.05rem;margin-bottom:6px;">${escapeHtml(file.name)}</div>
+          <audio src="${url}" controls autoplay style="width:100%;margin-top:12px;"></audio>
+        </div>
+      `;
+    } else if (ext === 'pdf') {
+      body.innerHTML = `<iframe src="${url}"></iframe>`;
+    } else if (ext === 'md') {
+      body.innerHTML = '<div style="color:#94a3b8">Rendering markdown...</div>';
       apiFetch(url).then(r => r.text()).then(txt => {
-        body.innerHTML = `<pre>${escapeHtml(txt.substring(0, 100000))}</pre>`;
+        currentPreviewText = txt;
+        copyBtn.style.display = 'inline-block';
+        body.innerHTML = `<div class="preview-markdown-box">${renderSimpleMarkdown(txt)}</div>`;
+      }).catch(() => {
+        body.innerHTML = '<div style="color:#f87171">Failed to read markdown file</div>';
+      });
+    } else if (['txt','json','xml','html','js','css','kt','java','py','log','sh','bat','c','cpp','h','ts'].includes(ext)) {
+      body.innerHTML = '<div style="color:#94a3b8">Loading text content...</div>';
+      apiFetch(url).then(r => r.text()).then(txt => {
+        currentPreviewText = txt;
+        copyBtn.style.display = 'inline-block';
+        body.innerHTML = `<pre class="preview-code-box">${escapeHtml(txt.substring(0, 200000))}</pre>`;
+      }).catch(() => {
+        body.innerHTML = '<div style="color:#f87171">Failed to load text</div>';
       });
     } else {
-      body.innerHTML = `<div style="text-align:center;padding:24px"><div style="font-size:3rem">📄</div><p style="margin-top:8px">No inline preview available.</p></div>`;
+      body.innerHTML = `
+        <div style="text-align:center;padding:24px;">
+          <div style="font-size:3.5rem;margin-bottom:12px;">${getFileEmoji(file.name)}</div>
+          <h3 style="margin-bottom:6px;">${escapeHtml(file.name)}</h3>
+          <p style="color:#94a3b8;font-size:0.85rem;margin-bottom:16px;">Inline preview not available for this file type.</p>
+          <button class="tool-btn" style="background:#0284c7;color:#fff;border-color:#0284c7;margin:auto" onclick="document.getElementById('preview-download-btn').click()">⬇ Download File</button>
+        </div>
+      `;
     }
+  }
 
-    document.getElementById('preview-modal').classList.add('open');
+  function copyPreviewText() {
+    if (currentPreviewText) {
+      copyText(currentPreviewText);
+    }
+  }
+
+  function renderSimpleMarkdown(md) {
+    let html = escapeHtml(md);
+    // Headings
+    html = html.replace(/^### (.*$)/gim, '<h3>$1</h3>');
+    html = html.replace(/^## (.*$)/gim, '<h2>$1</h2>');
+    html = html.replace(/^# (.*$)/gim, '<h1>$1</h1>');
+    // Bold / italic
+    html = html.replace(/\*\*(.*?)\*\*/gim, '<strong>$1</strong>');
+    html = html.replace(/\*(.*?)\*/gim, '<em>$1</em>');
+    // Code blocks
+    html = html.replace(/```([\s\S]*?)```/gim, '<pre><code>$1</code></pre>');
+    html = html.replace(/`([^`]+)`/gim, '<code>$1</code>');
+    // Line breaks to paragraphs
+    html = html.replace(/\n\n/gim, '</p><p>');
+    return `<p>${html}</p>`;
   }
 
   function escapeHtml(s) {
-    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    if (!s) return '';
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   }
+
+  // --- Keyboard Shortcuts ---
+  document.addEventListener('keydown', (e) => {
+    const pinOverlay = document.getElementById('pin-overlay');
+    if (pinOverlay && pinOverlay.classList.contains('open')) {
+      if (e.key >= '0' && e.key <= '9') {
+        enterPinDigit(e.key);
+      } else if (e.key === 'Backspace') {
+        clearPinDigit();
+      } else if (e.key === 'Enter') {
+        submitPin();
+      }
+      return;
+    }
+
+    const previewModal = document.getElementById('preview-modal');
+    if (previewModal && previewModal.classList.contains('open')) {
+      if (e.key === 'ArrowLeft') {
+        navigateCarousel(-1);
+      } else if (e.key === 'ArrowRight') {
+        navigateCarousel(1);
+      } else if (e.key === 'Escape') {
+        closeModal('preview-modal');
+      }
+    }
+  });
 
   // --- Upload Files ---
   function handleFileUpload(files) {
     if (!files || files.length === 0) return;
+    showToast(`Uploading ${files.length} file(s)...`);
     Array.from(files).forEach(file => {
       const formData = new FormData();
       formData.append('file', file);

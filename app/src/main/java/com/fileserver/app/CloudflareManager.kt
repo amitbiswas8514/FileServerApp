@@ -62,12 +62,12 @@ class CloudflareManager(
             onLogLine?.invoke("[CMD] Starting tunnel (HTTP/2 + IPv4) to http://127.0.0.1:$port ...")
             onStatusUpdate?.invoke("Connecting to Cloudflare edge...")
 
-            // Use --protocol http2 and --edge-ip-version 4 to avoid UDP/QUIC drops and IPv6 loopback issues
+            // Use --protocol http2 and --edge-ip-version auto for dual-stack IPv4/IPv6 edge support
             val pb = ProcessBuilder(
                 binary.absolutePath,
                 "tunnel",
                 "--protocol", "http2",
-                "--edge-ip-version", "4",
+                "--edge-ip-version", "auto",
                 "--url", "http://127.0.0.1:$port",
                 "--no-autoupdate"
             ).apply {

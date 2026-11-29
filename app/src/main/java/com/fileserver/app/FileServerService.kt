@@ -118,7 +118,9 @@ class FileServerService : LifecycleService() {
             Log.e(TAG, "Error acquiring wifi lock", e)
         }
 
-        httpServer = FileHttpServer(DEFAULT_PORT, applicationContext)
+        httpServer = FileHttpServer(DEFAULT_PORT, applicationContext).apply {
+            addressProvider = { getAllNetworkAddresses() }
+        }
 
         // Load PIN settings
         val prefs = applicationContext.getSharedPreferences("fileserver_prefs", Context.MODE_PRIVATE)
@@ -133,10 +135,18 @@ class FileServerService : LifecycleService() {
         httpServer?.start()
         isServerRunning = true
         notifyTile()
-        log("HTTP file server started on port $DEFAULT_PORT")
+        log("HTTP file server started on port $DEFAULT_PORT (IPv4 & IPv6 Dual-Stack)")
 
-        val lanUrl = "http://${getLocalIpAddress()}:$DEFAULT_PORT"
-        log("Local LAN URL: $lanUrl")
+        val lanUrl = getLanUrl()
+        val allAddrs = getAllNetworkAddresses()
+        if (allAddrs.isNotEmpty()) {
+            allAddrs.forEach { a ->
+                log("🌐 ${a.label}: ${a.url}")
+            }
+        } else {
+            log("Local LAN URL: $lanUrl")
+        }
+
         updateNotification("Running at $lanUrl")
         statusCallback?.invoke(true, lanUrl, cloudflareManager?.getTunnelUrl() ?: "")
 
@@ -263,30 +273,66 @@ class FileServerService : LifecycleService() {
         }
     }
 
-    private fun getLocalIpAddress(): String {
-        return try {
-            val interfaces = NetworkInterface.getNetworkInterfaces()
-            var fallback = "127.0.0.1"
+    fun getAllNetworkAddresses(): List<NetworkAddress> {
+        val list = mutableListOf<NetworkAddress>()
+        try {
+            val interfaces = NetworkInterface.getNetworkInterfaces() ?: return list
             while (interfaces.hasMoreElements()) {
                 val iface = interfaces.nextElement()
                 if (iface.isLoopback || !iface.isUp) continue
+                val name = iface.name.lowercase()
+
+                val ifaceType = when {
+                    name.startsWith("wlan") -> "Wi-Fi"
+                    name.startsWith("ap") || name.startsWith("softap") || name.startsWith("swlan") -> "Hotspot"
+                    name.startsWith("rmnet") || name.startsWith("ccmni") || name.startsWith("pdp") -> "Cellular"
+                    name.startsWith("eth") -> "Ethernet"
+                    name.startsWith("rndis") || name.startsWith("usb") -> "USB Tethering"
+                    else -> iface.displayName ?: iface.name
+                }
+
                 val addresses = iface.inetAddresses
                 while (addresses.hasMoreElements()) {
                     val addr = addresses.nextElement()
-                    if (!addr.isLoopbackAddress && addr is Inet4Address) {
-                        val host = addr.hostAddress ?: continue
-                        if (host.startsWith("192.168.") || host.startsWith("10.") || host.startsWith("172.")) {
-                            return host
-                        }
-                        fallback = host
+                    if (addr.isLoopbackAddress || addr.isMulticastAddress) continue
+
+                    if (addr is Inet4Address) {
+                        val ip = addr.hostAddress ?: continue
+                        val url = "http://$ip:$DEFAULT_PORT"
+                        val label = "$ifaceType (IPv4)"
+                        list.add(NetworkAddress(ip, false, iface.name, label, url))
+                    } else if (addr is java.net.Inet6Address) {
+                        val isLinkLocal = addr.isLinkLocalAddress
+                        val rawIp = addr.hostAddress ?: continue
+                        val cleanIp = rawIp.split("%")[0]
+                        val url = "http://[$cleanIp]:$DEFAULT_PORT"
+                        val label = if (isLinkLocal) "$ifaceType (IPv6 Link-Local)" else "$ifaceType (IPv6)"
+                        list.add(NetworkAddress(cleanIp, true, iface.name, label, url))
                     }
                 }
             }
-            fallback
         } catch (e: Exception) {
-            Log.e(TAG, "Error obtaining local IP", e)
-            "127.0.0.1"
+            Log.e(TAG, "Error enumerating network interfaces", e)
         }
+
+        return list.sortedWith(compareBy(
+            { when {
+                !it.isIpv6 && it.label.contains("Wi-Fi") -> 0
+                !it.isIpv6 && it.label.contains("Hotspot") -> 1
+                it.isIpv6 && !it.label.contains("Link-Local") -> 2
+                !it.isIpv6 -> 3
+                else -> 4
+            }},
+            { it.label }
+        ))
+    }
+
+    fun getLocalIpAddress(): String {
+        val addrs = getAllNetworkAddresses()
+        return addrs.firstOrNull { !it.isIpv6 && (it.ip.startsWith("192.168.") || it.ip.startsWith("10.") || it.ip.startsWith("172.")) }?.ip
+            ?: addrs.firstOrNull { !it.isIpv6 }?.ip
+            ?: addrs.firstOrNull()?.ip
+            ?: "127.0.0.1"
     }
 
     private fun createNotificationChannel() {
@@ -356,3 +402,14 @@ class FileServerService : LifecycleService() {
         stopServer()
     }
 }
+
+/**
+ * Encapsulates a discovered network IP (IPv4 or IPv6) and its formatted HTTP URL.
+ */
+data class NetworkAddress(
+    val ip: String,
+    val isIpv6: Boolean,
+    val interfaceName: String,
+    val label: String,
+    val url: String
+)
